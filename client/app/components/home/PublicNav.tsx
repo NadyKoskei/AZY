@@ -2,8 +2,12 @@
 
 import Link from 'next/link';
 
-const NAV_LINKS = [
-    {label: 'Home', href: '/home'},
+const NAV_LINKS = [  
+  { label: 'Discover', href: '/discover' },
+  { label: 'Marketplace', href: '/marketplace' },
+  { label: 'Spaces', href: '/spaces/map' },
+  { label: 'Converse', href: '/converse' },
+
 ]
 
 export default function PublicNav() {
