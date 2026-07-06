@@ -1,43 +1,51 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=DM+Sans:wght@400;500&display=swap');
-
 @import "tailwindcss";
 
 :root {
-  /* Brand */
-  --azy-red: #C8332A;
-  --azy-red-dark: #A8281F;
-  --azy-green: #1A6B3A;
-  --azy-green-light: #DFF0E4;
-  --azy-black: #1A1816;
-  --azy-cream: #FDFBF8;
+  /* Brand colours */
+  --azy-red:          #C8332A;
+  --azy-red-dark:     #A8281F;
+  --azy-green:        #1A6B3A;
+  --azy-green-light:  #DFF0E4;
+  --azy-black:        #1A1816;
+  --azy-cream:        #FDFBF8;
 
   /* Text */
-  --text-primary: #1A1816;
-  --text-secondary: #5A5754;
-  --text-muted: #9A9591;
+  --text-primary:     #1A1816;
+  --text-secondary:   #5A5754;
+  --text-muted:       #9A9591;
 
   /* Surfaces */
-  --surface-base: #FFFFFF;
-  --surface-cream: #FDFBF8;
-  --surface-red-tint: #F5E1DE;
+  --surface-base:       #FFFFFF;
+  --surface-cream:      #FDFBF8;
+  --surface-red-tint:   #F5E1DE;
   --surface-green-tint: #DFF0E4;
+
+  /* Borders */
   --border-subtle: rgba(26, 24, 22, 0.1);
-  --border-faint: rgba(26, 24, 22, 0.08);
+  --border-faint:  rgba(26, 24, 22, 0.08);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-body {
-  font-family: 'DM Sans', sans-serif;
-  color: var(--text-primary);
-  background: var(--surface-base);
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+body {
+  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  color: var(--text-primary);
+  background-color: var(--surface-base);
+}
+
+/* Playfair Display — used via .font-display class */
 .font-display {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-playfair), ui-serif, Georgia, serif;
 }
 
