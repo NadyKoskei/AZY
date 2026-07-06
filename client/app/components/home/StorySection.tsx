@@ -2,35 +2,35 @@
 
 export default function StorySection() {
   return (
-    <section className="bg-[var(--surface-cream)] px-7 py-11">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+    <section className="bg-(--surface-cream) px-7 py-11">
+      <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-2">
         <div>
-          <div className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--azy-red)]">
+          <div className="mb-2.5 text-[11px] font-medium uppercase tracking-widest text-(--azy-red)">
             Our story
           </div>
-          <h2 className="font-display mb-2.5 text-2xl font-semibold text-[var(--text-primary)]">
+          <h2 className="font-display mb-2.5 text-2xl font-semibold text-(--text-primary)">
             Built because the gap was too obvious to ignore.
           </h2>
-          <p className="mb-3.5 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+          <p className="mb-3.5 text-[13px] leading-relaxed text-(--text-secondary)">
             AZY Platform was built by two Kenyan creatives who got tired of watching
             talent go unseen — painters, poets, sculptors and musicians scattered
             across the same city, with no single place to find each other.
           </p>
 
-          <blockquote className="mb-3.5 rounded-r-lg border-l-[3px] border-[var(--azy-red)] bg-white px-5 py-4">
-            <p className="font-display text-base italic leading-relaxed text-[var(--text-primary)]">
+          <blockquote className="mb-3.5 rounded-r-lg border-l-[3px] border-(--azy-red) bg-white px-5 py-4">
+            <p className="font-display text-base italic leading-relaxed text-(--text-primary)">
               &ldquo;Talent alone is not enough when the infrastructure to support it is missing.&rdquo;
             </p>
           </blockquote>
-          <p className="pl-5 text-xs text-[var(--text-muted)]">— AZY Platform, Concept Note</p>
+          <p className="pl-5 text-xs text-(--text-muted)">— AZY Platform, Concept Note</p>
 
-          <p className="mt-3.5 text-xs leading-relaxed text-[var(--text-muted)]">
+          <p className="mt-3.5 text-xs leading-relaxed text-(--text-muted)">
             Built in Nairobi, for every creative in Kenya — connecting artists,
             collectives, creative spaces and enthusiasts in one trusted space.
           </p>
         </div>
 
-        <div className="hidden md:flex min-h-[240px] items-center justify-center rounded-xl border border-[var(--border-faint)] bg-white p-6">
+        <div className="hidden min-h-[240px] items-center justify-center rounded-xl border border-(--border-faint) bg-white p-6 md:flex">
           <StoryIllustration />
         </div>
       </div>

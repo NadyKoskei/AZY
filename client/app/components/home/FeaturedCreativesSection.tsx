@@ -6,19 +6,19 @@ import { Palette, Building2, Users, MapPin, ArrowRight } from 'lucide-react'
 const FEATURED = [
   {
     badge: 'Artist',
-    badgeStyle: 'bg-[var(--surface-red-tint)] text-[var(--azy-red-dark)]',
+    badgeStyle: 'bg-(--surface-red-tint) text-(--azy-red-dark)',
     name: 'Amara Wanjiru',
     location: 'Kilimani, Nairobi',
-    thumbBg: 'bg-[var(--surface-red-tint)]',
-    icon: <Palette size={28} className="text-[var(--azy-red)]" />,
+    thumbBg: 'bg-(--surface-red-tint)',
+    icon: <Palette size={28} className="text-(--azy-red)" />,
   },
   {
     badge: 'Space',
-    badgeStyle: 'bg-[var(--surface-green-tint)] text-[var(--azy-green)]',
+    badgeStyle: 'bg-(--surface-green-tint) text-(--azy-green)',
     name: 'The Brush Studio',
     location: 'Westlands, Nairobi',
-    thumbBg: 'bg-[var(--surface-green-tint)]',
-    icon: <Building2 size={28} className="text-[var(--azy-green)]" />,
+    thumbBg: 'bg-(--surface-green-tint)',
+    icon: <Building2 size={28} className="text-(--azy-green)" />,
   },
   {
     badge: 'Collective',
@@ -35,16 +35,16 @@ export default function FeaturedCreativesSection() {
     <section className="px-7 py-11">
       <div className="mb-5 flex items-baseline justify-between">
         <div>
-          <div className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--azy-red)]">
+          <div className="mb-2.5 text-[11px] font-medium uppercase tracking-widest text-(--azy-red)">
             Community
           </div>
-          <h2 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
+          <h2 className="font-display text-2xl font-semibold text-(--text-primary)">
             Featured creatives
           </h2>
         </div>
         <Link
           href="/discover"
-          className="flex items-center gap-1 text-xs text-[var(--azy-red)] hover:underline"
+          className="flex items-center gap-1 text-xs text-(--azy-red) hover:underline"
         >
           View all <ArrowRight size={12} />
         </Link>
@@ -54,7 +54,7 @@ export default function FeaturedCreativesSection() {
         {FEATURED.map((item) => (
           <div
             key={item.name}
-            className="cursor-pointer overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white hover:border-[rgba(26,24,22,0.2)] transition-colors"
+            className="cursor-pointer overflow-hidden rounded-xl border border-(--border-subtle) bg-white transition-colors hover:border-[rgba(26,24,22,0.2)]"
           >
             <div className={`flex h-[72px] items-center justify-center ${item.thumbBg}`}>
               {item.icon}
@@ -63,8 +63,8 @@ export default function FeaturedCreativesSection() {
               <span className={`mb-1.5 inline-block rounded-full px-1.5 py-0.5 text-[10px] font-medium ${item.badgeStyle}`}>
                 {item.badge}
               </span>
-              <div className="mb-0.5 text-xs font-medium text-[var(--text-primary)]">{item.name}</div>
-              <div className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+              <div className="mb-0.5 text-xs font-medium text-(--text-primary)">{item.name}</div>
+              <div className="flex items-center gap-1 text-[11px] text-(--text-muted)">
                 <MapPin size={10} /> {item.location}
               </div>
             </div>

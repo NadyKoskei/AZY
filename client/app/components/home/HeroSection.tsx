@@ -11,35 +11,35 @@ const STATS = [
 
 export default function HeroSection() {
   return (
-    <section className="grid grid-cols-1 md:grid-cols-[1fr_220px] gap-6 items-start px-7 pt-14 pb-12">
+    <section className="grid grid-cols-1 items-start gap-6 px-7 pb-12 pt-14 md:grid-cols-[1fr_220px]">
       <div>
-        <div className="mb-3.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--azy-red)]">
+        <div className="mb-3.5 text-[11px] font-medium uppercase tracking-[0.12em] text-(--azy-red)">
           Kenya&rsquo;s creative community
         </div>
 
-        <h1 className="font-display mb-3.5 text-4xl md:text-[42px] font-semibold leading-[1.1] tracking-tight text-[var(--text-primary)]">
-          Where Kenyan creatives <em className="text-[var(--azy-red)] not-italic font-semibold italic">find</em> each other.
+        <h1 className="font-display mb-3.5 text-4xl font-semibold leading-[1.1] tracking-tight text-(--text-primary) md:text-[42px]">
+          Where Kenyan creatives <em className="font-semibold italic text-(--azy-red)">find</em> each other.
         </h1>
 
-        <p className="mb-2 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
+        <p className="mb-2 max-w-md text-sm leading-relaxed text-(--text-secondary)">
           Showcase your portfolio, list artworks for sale, discover creative spaces,
           and join the conversation — all in one secure platform built for Kenya.
         </p>
 
-        <p className="mb-6 text-xs text-[var(--text-muted)]">
-          Built by creatives, for creatives — <span className="font-medium text-[var(--text-primary)]">AZY Platform</span> · Nairobi, Kenya
+        <p className="mb-6 text-xs text-(--text-muted)">
+          Built by creatives, for creatives — <span className="font-medium text-(--text-primary)">AZY Platform</span> · Nairobi, Kenya
         </p>
 
         <div className="mb-9 flex items-center gap-2.5">
           <Link
             href="/register"
-            className="rounded-lg bg-[var(--azy-red)] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[var(--azy-red-dark)] transition-colors"
+            className="rounded-lg bg-(--azy-red) px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-(--azy-red-dark)"
           >
             Join the community
           </Link>
           <Link
             href="/discover"
-            className="rounded-lg border border-[rgba(26,24,22,0.3)] px-5 py-2.5 text-[13px] font-medium text-[var(--text-primary)] hover:border-[var(--text-primary)] transition-colors"
+            className="rounded-lg border border-[rgba(26,24,22,0.3)] px-5 py-2.5 text-[13px] font-medium text-(--text-primary) transition-colors hover:border-(--text-primary)"
           >
             Explore the platform
           </Link>
@@ -48,16 +48,16 @@ export default function HeroSection() {
         <div className="flex gap-6">
           {STATS.map((stat) => (
             <div key={stat.label}>
-              <div className="font-display text-xl font-semibold text-[var(--text-primary)]">
+              <div className="font-display text-xl font-semibold text-(--text-primary)">
                 {stat.value}
               </div>
-              <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">{stat.label}</div>
+              <div className="mt-0.5 text-[11px] text-(--text-muted)">{stat.label}</div>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="hidden md:flex min-h-[220px] items-center justify-center rounded-xl border border-[var(--border-faint)] bg-[var(--surface-cream)] p-6">
+      <div className="hidden min-h-[220px] items-center justify-center rounded-xl border border-(--border-faint) bg-(--surface-cream) p-6 md:flex">
         <HeroIllustration />
       </div>
     </section>

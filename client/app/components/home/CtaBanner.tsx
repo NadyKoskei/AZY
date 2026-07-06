@@ -4,7 +4,7 @@ import Link from 'next/link'
 
 export default function CtaBanner() {
   return (
-    <div className="mx-7 mb-11 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl bg-[var(--azy-black)] p-7">
+    <div className="mx-7 mb-11 flex flex-col items-center justify-between gap-4 rounded-xl bg-(--azy-black) p-7 sm:flex-row">
       <div className="text-center sm:text-left">
         <div className="font-display mb-1 text-xl font-semibold text-white">
           Ready to join the movement?
@@ -15,7 +15,7 @@ export default function CtaBanner() {
       </div>
       <Link
         href="/register"
-        className="shrink-0 whitespace-nowrap rounded-lg bg-[var(--azy-red)] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[var(--azy-red-dark)] transition-colors"
+        className="shrink-0 whitespace-nowrap rounded-lg bg-(--azy-red) px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-(--azy-red-dark)"
       >
         Get started — it&rsquo;s free
       </Link>

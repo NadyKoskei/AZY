@@ -5,14 +5,14 @@ import { Palette, MessageCircle, Tag, CalendarDays, Map } from 'lucide-react'
 const PILLARS = [
   {
     icon: <Palette size={17} />,
-    iconStyle: 'bg-[var(--surface-red-tint)] text-[var(--azy-red)]',
+    iconStyle: 'bg-(--surface-red-tint) text-(--azy-red)',
     name: 'Showcase',
     tags: ['Portfolios', 'Canverses', 'Profiles'],
     desc: 'Build a portfolio and share your work to the Canverses visual feed, where every creative on the platform can discover it.',
   },
   {
     icon: <MessageCircle size={17} />,
-    iconStyle: 'bg-[var(--surface-green-tint)] text-[var(--azy-green)]',
+    iconStyle: 'bg-(--surface-green-tint) text-(--azy-green)',
     name: 'Converse',
     tags: ['Posts', 'Replies', 'Likes'],
     desc: 'A public, Twitter-style feed where artists, collectives and enthusiasts discuss art and engage with Kenya\u2019s creative scene.',
@@ -43,13 +43,13 @@ const PILLARS = [
 export default function WhatYouCanDoSection() {
   return (
     <section className="px-7 py-11">
-      <div className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--azy-red)]">
+      <div className="mb-2.5 text-[11px] font-medium uppercase tracking-widest text-(--azy-red)">
         What you can do
       </div>
-      <h2 className="font-display mb-2.5 text-2xl font-semibold text-[var(--text-primary)]">
+      <h2 className="font-display mb-2.5 text-2xl font-semibold text-(--text-primary)">
         One platform, every part of being a creative.
       </h2>
-      <p className="mb-7 max-w-lg text-sm leading-relaxed text-[var(--text-secondary)]">
+      <p className="mb-7 max-w-lg text-sm leading-relaxed text-(--text-secondary)">
         From your first portfolio upload to your first sale — AZY is built around how
         Kenyan creatives actually work, connect, and get discovered.
       </p>
@@ -58,27 +58,27 @@ export default function WhatYouCanDoSection() {
         {PILLARS.map((pillar) => (
           <div
             key={pillar.name}
-            className="flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] p-5 hover:border-[var(--azy-red)] transition-colors"
+            className="flex flex-col gap-3 rounded-xl border border-(--border-subtle) p-5 transition-colors hover:border-(--azy-red)"
           >
             <div className="flex items-center gap-2.5">
               <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${pillar.iconStyle}`}>
                 {pillar.icon}
               </div>
-              <div className="text-sm font-medium text-[var(--text-primary)]">{pillar.name}</div>
+              <div className="text-sm font-medium text-(--text-primary)">{pillar.name}</div>
             </div>
 
             <div className="flex flex-wrap gap-1.5">
               {pillar.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full bg-[#F4F0EA] px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)]"
+                  className="rounded-full bg-[#F4F0EA] px-1.5 py-0.5 text-[10px] text-(--text-secondary)"
                 >
                   {tag}
                 </span>
               ))}
             </div>
 
-            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{pillar.desc}</p>
+            <p className="text-xs leading-relaxed text-(--text-secondary)">{pillar.desc}</p>
           </div>
         ))}
       </div>
