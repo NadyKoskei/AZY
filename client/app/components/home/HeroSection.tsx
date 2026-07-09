@@ -14,11 +14,11 @@ export default function HeroSection() {
     <section className="grid grid-cols-1 items-start gap-6 px-7 pb-12 pt-14 md:grid-cols-[1fr_220px]">
       <div>
         <div className="mb-3.5 text-[11px] font-medium uppercase tracking-[0.12em] text-(--azy-red)">
-          Kenya&rsquo;s creative community
+          For those who are crazy enough to create
         </div>
 
         <h1 className="font-display mb-3.5 text-4xl font-semibold leading-[1.1] tracking-tight text-(--text-primary) md:text-[42px]">
-          Where Kenyan creatives <em className="font-semibold italic text-(--azy-red)">find</em> each other.
+          Where creatives <em className="font-semibold italic text-(--azy-red)">find</em> each other.
         </h1>
 
         <p className="mb-2 max-w-md text-sm leading-relaxed text-(--text-secondary)">
