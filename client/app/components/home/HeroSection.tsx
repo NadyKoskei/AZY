@@ -1,91 +1,70 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
+import Link from "next/link";
+
 
 const STATS = [
-  { value: '1,200+', label: 'Creatives' },
-  { value: '340+', label: 'Creative spaces' },
-  { value: '80+', label: 'Collectives' },
-  { value: '47', label: 'Counties' },
-]
+  { value: "1,200+", label: "Creatives" },
+  { value: "340+", label: "Creative spaces" },
+  { value: "80+", label: "Collectives" },
+  { value: "47", label: "Counties" },
+];
 
 export default function HeroSection() {
   return (
-    <section className="grid grid-cols-1 items-start gap-6 px-7 pb-12 pt-14 md:grid-cols-[1fr_220px]">
-      <div>
-        <div className="mb-3.5 text-[11px] font-medium uppercase tracking-[0.12em] text-(--azy-red)">
+    <section className="flex w-full flex-col items-center px-7 pb-12 pt-12 md:px-10">
+      <div className="mx-auto max-w-2xl text-center">
+        <div className="mb-3.5 text-[11px] md:text-xs font-medium uppercase tracking-[0.12em] text-(--azy-red)">
           For those who are crazy enough to create
         </div>
 
-        <h1 className="font-display mb-3.5 text-4xl font-semibold leading-[1.1] tracking-tight text-(--text-primary) md:text-[42px]">
+        <h1 className="font-display mb-3.5 text-center text-3xl font-semibold leading-[1.1] tracking-tight text-(--text-primary) md:text-5xl lg:text-6xl">
           Where creatives <em className="font-semibold italic text-(--azy-red)">find</em> each other.
         </h1>
-
-        <p className="mb-2 max-w-md text-sm leading-relaxed text-(--text-secondary)">
-          Showcase your portfolio, list artworks for sale, discover creative spaces,
-          and join the conversation — all in one secure platform built for Kenya.
+        
+        <p className="mx-auto mb-2 max-w-md text-sm md:text-base leading-relaxed text-(--text-secondary)">
+          Showcase your portfolio, list artworks for sale, discover creative
+          spaces, and join the conversation — all in one secure platform
+          built for Kenya.
         </p>
 
-        <p className="mb-6 text-xs text-(--text-muted)">
-          Built by creatives, for creatives — <span className="font-medium text-(--text-primary)">AZY Platform</span> · Nairobi, Kenya
+        <p className="mb-6 text-xs md:text-sm text-(--text-muted)">
+          Built by creatives, for creatives —{" "}
+          <span className="font-medium text-(--text-primary)">
+            AZY Platform
+          </span>{" "}
+          · Nairobi, Kenya
         </p>
 
-        <div className="mb-9 flex items-center gap-2.5">
+        <div className="mb-9 flex flex-col sm:flex-row items-center justify-center gap-2.5">
           <Link
             href="/register"
-            className="rounded-lg bg-(--azy-red) px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-(--azy-red-dark)"
+            className="rounded-lg bg-(--azy-red) px-5 py-2.5 text-[13px] md:text-sm font-medium text-white transition-colors hover:bg-(--azy-red-dark)"
           >
             Join the community
           </Link>
           <Link
             href="/discover"
-            className="rounded-lg border border-[rgba(26,24,22,0.3)] px-5 py-2.5 text-[13px] font-medium text-(--text-primary) transition-colors hover:border-(--text-primary)"
+            className="rounded-lg border border-[rgba(26,24,22,0.3)] px-5 py-2.5 text-[13px] md:text-sm font-medium text-(--text-primary) transition-colors hover:border-(--text-primary)"
           >
             Explore the platform
           </Link>
         </div>
 
-        <div className="flex gap-6">
+        <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
           {STATS.map((stat) => (
-            <div key={stat.label}>
-              <div className="font-display text-xl font-semibold text-(--text-primary)">
+            <div key={stat.label} className="flex-1 min-w-[100px] sm:flex-none">
+              <div className="font-display text-xl md:text-2xl font-semibold text-(--text-primary)">
                 {stat.value}
               </div>
-              <div className="mt-0.5 text-[11px] text-(--text-muted)">{stat.label}</div>
+              <div className="mt-0.5 text-[11px] md:text-xs text-(--text-muted)]">
+                {stat.label}
+              </div>
             </div>
           ))}
         </div>
-      </div>
 
-      <div className="hidden min-h-[220px] items-center justify-center rounded-xl border border-(--border-faint) bg-(--surface-cream) p-6 md:flex">
-        <HeroIllustration />
       </div>
     </section>
-  )
-}
-
-function HeroIllustration() {
-  return (
-    <svg width="150" height="190" viewBox="0 0 160 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="80" cy="48" r="24" fill="none" stroke="#1A1816" strokeWidth="3" />
-      <circle cx="73" cy="43" r="3" fill="#1A1816" />
-      <circle cx="87" cy="43" r="3" fill="#1A1816" />
-      <path d="M73 55 Q80 62 87 55" stroke="#1A1816" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-      <path d="M60 28 Q70 16 80 18 Q90 16 100 28" stroke="#1A1816" strokeWidth="3" strokeLinecap="round" fill="none" />
-      <path d="M68 72 Q80 78 92 72 L96 108 Q90 118 80 120 Q70 118 64 108 Z" fill="#1A1816" />
-      <path d="M64 108 L46 132 Q42 140 50 142" stroke="#1A1816" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-      <path d="M96 108 L114 132 Q118 140 110 142" stroke="#1A1816" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-      <rect x="28" y="82" width="28" height="36" rx="4" fill="none" stroke="#1A1816" strokeWidth="2.5" />
-      <rect x="32" y="88" width="8" height="4" rx="1" fill="#1A1816" />
-      <rect x="32" y="96" width="20" height="2" rx="1" fill="#C8332A" />
-      <rect x="32" y="101" width="15" height="2" rx="1" fill="#C8332A" />
-      <rect x="32" y="106" width="18" height="2" rx="1" fill="#C8332A" />
-      <path d="M42 82 L50 70" stroke="#1A1816" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M34 79 L28 68 L36 64" stroke="#1A1816" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="24" cy="62" r="5" fill="#1A6B3A" />
-      <circle cx="112" cy="88" r="12" fill="none" stroke="#1A1816" strokeWidth="2" />
-      <path d="M108 86 L116 86 M112 82 L112 90" stroke="#1A1816" strokeWidth="2" strokeLinecap="round" />
-      <path d="M110 155 Q80 168 50 155" stroke="#1A1816" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.3" strokeDasharray="4 3" />
-    </svg>
-  )
+  );
 }

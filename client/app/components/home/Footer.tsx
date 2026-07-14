@@ -10,7 +10,7 @@ const FOOTER_LINKS = [
 
 export default function Footer() {
   return (
-    <footer className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-subtle)] px-7 py-5">
+    <footer className="flex w-full flex-wrap items-center justify-center gap-4 border-t border-[var(--border-subtle)] px-7 py-5 md:px-10">
       <div className="font-display text-sm font-semibold text-[var(--text-primary)]">
         A<span className="text-[var(--azy-red)]">Z</span>Y
       </div>

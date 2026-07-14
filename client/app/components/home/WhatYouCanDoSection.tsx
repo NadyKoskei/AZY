@@ -42,14 +42,14 @@ const PILLARS = [
 
 export default function WhatYouCanDoSection() {
   return (
-    <section className="px-7 py-11">
-      <div className="mb-2.5 text-[11px] font-medium uppercase tracking-widest text-(--azy-red)">
+    <section className="w-full px-7 py-11 md:px-10">
+      <div className="mb-2.5 text-center text-[11px] md:text-xs font-medium uppercase tracking-widest text-(--azy-red)">
         What you can do
       </div>
-      <h2 className="font-display mb-2.5 text-2xl font-semibold text-(--text-primary)">
+      <h2 className="font-display mb-2.5 text-center text-2xl md:text-3xl font-semibold text-(--text-primary)">
         One platform, every part of being a creative.
       </h2>
-      <p className="mb-7 max-w-lg text-sm leading-relaxed text-(--text-secondary)">
+      <p className="mx-auto mb-7 max-w-lg text-center text-sm md:text-base leading-relaxed text-(--text-secondary)">
         From your first portfolio upload to your first sale — AZY is built around how
         Kenyan creatives actually work, connect, and get discovered.
       </p>

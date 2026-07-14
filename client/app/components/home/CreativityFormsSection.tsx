@@ -26,14 +26,14 @@ const DISCIPLINES = [
 
 export default function CreativityFormsSection() {
   return (
-    <section className="px-7 py-11">
-      <div className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--azy-red)]">
+    <section className="w-full px-7 py-11 md:px-10">
+      <div className="mb-2.5 text-center text-[11px] md:text-xs font-medium uppercase tracking-[0.1em] text-[var(--azy-red)]">
         What we celebrate
       </div>
-      <h2 className="font-display mb-2.5 text-2xl font-semibold text-[var(--text-primary)]">
+      <h2 className="font-display mb-2.5 text-center text-2xl md:text-3xl font-semibold text-[var(--text-primary)]">
         Creativity in all its forms.
       </h2>
-      <p className="mb-7 max-w-lg text-sm leading-relaxed text-[var(--text-secondary)]">
+      <p className="mx-auto mb-7 max-w-lg text-center text-sm md:text-base leading-relaxed text-[var(--text-secondary)]">
         From paint on canvas to words on a page, from a stage to a studio — AZY Platform
         is home to every kind of creative expression.
       </p>

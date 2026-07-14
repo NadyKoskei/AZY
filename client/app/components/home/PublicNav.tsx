@@ -12,7 +12,7 @@ const NAV_LINKS = [
 
 export default function PublicNav() {
   return (
-    <nav className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface-base)] px-7">
+    <nav className="sticky top-0 z-10 flex w-full h-14 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface-base)] px-7 md:px-10">
       <Link href="/" className="font-display text-lg font-semibold text-[var(--text-primary)]">
         A<span className="text-[var(--azy-red)]">Z</span>Y
       </Link>

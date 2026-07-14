@@ -1,4 +1,4 @@
 
 export default function SectionDivider() {
-  return <div className="mx-7 h-px bg-[var(--border-subtle)]" />
+  return <div className="w-full px-7 md:px-10"><div className="h-px bg-[var(--border-subtle)]" /></div>
 }

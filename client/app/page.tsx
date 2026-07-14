@@ -13,7 +13,7 @@ import Footer from '@/app/components/home/Footer'
 
 export default function HomePage() {
 return (
-<main>  
+<main className="flex w-full flex-col items-center">  
     <PublicNav />
     <HeroSection />
 

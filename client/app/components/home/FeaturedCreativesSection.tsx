@@ -32,19 +32,19 @@ const FEATURED = [
 
 export default function FeaturedCreativesSection() {
   return (
-    <section className="px-7 py-11">
-      <div className="mb-5 flex items-baseline justify-between">
-        <div>
-          <div className="mb-2.5 text-[11px] font-medium uppercase tracking-widest text-(--azy-red)">
+    <section className="w-full px-7 py-11 md:px-10">
+      <div className="mb-5 flex flex-col items-center gap-2 md:flex-row md:justify-between">
+        <div className="text-center md:text-left">
+          <div className="mb-2.5 text-[11px] md:text-xs font-medium uppercase tracking-widest text-(--azy-red)">
             Community
           </div>
-          <h2 className="font-display text-2xl font-semibold text-(--text-primary)">
+          <h2 className="font-display text-2xl md:text-3xl font-semibold text-(--text-primary)">
             Featured creatives
           </h2>
         </div>
         <Link
           href="/discover"
-          className="flex items-center gap-1 text-xs text-(--azy-red) hover:underline"
+          className="flex items-center gap-1 text-xs md:text-sm text-(--azy-red) hover:underline"
         >
           View all <ArrowRight size={12} />
         </Link>

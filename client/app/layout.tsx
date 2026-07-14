@@ -18,7 +18,7 @@ const playfairDisplay = Playfair_Display({
 })
 
 export const metadata: Metadata = {
-  title: 'AZY Platform — Where Kenyan creatives find each other',
+  title: 'AZY Platform — Where creatives find each other',
   description:
     'A secure platform connecting artists, collectives, creative spaces, and art enthusiasts across Kenya.',
 }

@@ -10,14 +10,14 @@ const CONTACTS = [
 
 export default function ContactSection() {
   return (
-    <section className="px-7 py-8">
-      <div className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--azy-red)]">
+    <section className="w-full px-7 py-8 md:px-10">
+      <div className="mb-2.5 text-center text-[11px] md:text-xs font-medium uppercase tracking-[0.1em] text-[var(--azy-red)]">
         Get in touch
       </div>
-      <h2 className="font-display mb-1.5 text-2xl font-semibold text-[var(--text-primary)]">
+      <h2 className="font-display mb-1.5 text-center text-2xl md:text-3xl font-semibold text-[var(--text-primary)]">
         Questions about the platform?
       </h2>
-      <p className="text-[13px] text-[var(--text-secondary)]">
+      <p className="text-center text-[13px] md:text-base text-[var(--text-secondary)]">
         Reach out — we&rsquo;re building this for the community, with the community.
       </p>
 

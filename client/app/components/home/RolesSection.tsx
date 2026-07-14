@@ -36,11 +36,11 @@ const ROLES = [
 
 export default function RolesSection() {
   return (
-    <section className="px-7 py-11">
-      <div className="mb-2.5 text-[11px] font-medium uppercase tracking-widest text-(--azy-red)">
+    <section className="w-full px-7 py-11 md:px-10">
+      <div className="mb-2.5 text-center text-[11px] md:text-xs font-medium uppercase tracking-widest text-(--azy-red)">
         Who is it for?
       </div>
-      <h2 className="font-display mb-5 text-2xl font-semibold text-(--text-primary)">
+      <h2 className="font-display mb-5 text-center text-2xl md:text-3xl font-semibold text-(--text-primary)">
         Join as who you are.
       </h2>
 
