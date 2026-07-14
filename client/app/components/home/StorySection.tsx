@@ -17,17 +17,7 @@ export default function StorySection() {
             across the same city, with no single place to find each other.
           </p>
 
-          <blockquote className="mb-3.5 rounded-r-lg border-l-[3px] border-(--azy-red) bg-white px-5 py-4">
-            <p className="font-display text-base md:text-lg italic leading-relaxed text-(--text-primary)">
-              &ldquo;Talent alone is not enough when the infrastructure to support it is missing.&rdquo;
-            </p>
-          </blockquote>
-          <p className="pl-5 text-xs md:text-sm text-(--text-muted)">— AZY Platform, Concept Note</p>
 
-          <p className="mt-3.5 text-xs md:text-sm leading-relaxed text-(--text-muted)">
-            Built in Nairobi, for every creative in Kenya — connecting artists,
-            collectives, creative spaces and enthusiasts in one trusted space.
-          </p>
         </div>
 
       </div>

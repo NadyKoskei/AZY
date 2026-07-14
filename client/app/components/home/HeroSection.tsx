@@ -13,7 +13,7 @@ const STATS = [
 export default function HeroSection() {
   return (
     <section className="flex w-full flex-col items-center px-7 pb-12 pt-12 md:px-10">
-      <div className="mx-auto max-w-2xl text-center">
+      <div className="mx-auto max-w-2xl text-center lg:max-w-4xl">
         <div className="mb-3.5 text-[11px] md:text-xs font-medium uppercase tracking-[0.12em] text-(--azy-red)">
           For those who are crazy enough to create
         </div>
