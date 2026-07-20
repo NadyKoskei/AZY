@@ -17,7 +17,7 @@ const DASHBOARD_BY_ROLE: Record<UserRole | "admin", string> = {
   artist: "/dashboard",
   space: "/dashboard",
   enthusiast: "/dashboard",
-  collective: "/collective/dashboard",
+  collective: "/dashboard",
   admin: "/admin",
 };
 
@@ -72,6 +72,7 @@ export default function LoginForm() {
   }
 
   return (
+    
     <form onSubmit={handleSubmit} noValidate>
       {serverError && (
         <div className="mb-4 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-(--azy-red-dark)">
