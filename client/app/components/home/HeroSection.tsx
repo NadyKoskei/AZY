@@ -38,7 +38,7 @@ export default function HeroSection() {
 
         <div className="mb-9 flex flex-col sm:flex-row items-center justify-center gap-2.5">
           <Link
-            href="/register"
+            href="/auth/register"
             className="rounded-lg bg-(--azy-red) px-5 py-2.5 text-[13px] md:text-sm font-medium text-white transition-colors hover:bg-(--azy-red-dark)"
           >
             Join the community

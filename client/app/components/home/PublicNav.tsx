@@ -28,13 +28,13 @@ export default function PublicNav() {
           </Link>
         ))}
         <Link
-          href="/login"
+          href="/auth/login"
           className="text-[13px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
         >
           Log in
         </Link>
         <Link
-          href="/register"
+          href="/auth/register"
           className="rounded-md bg-[var(--azy-red)] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[var(--azy-red-dark)] transition-colors"
         >
           Join now

@@ -14,7 +14,7 @@ export default function CtaBanner() {
         </div>
       </div>
       <Link
-        href="/register"
+        href="/auth/register"
         className="shrink-0 whitespace-nowrap rounded-lg bg-(--azy-red) px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-(--azy-red-dark)"
       >
         Get started — it&rsquo;s free
