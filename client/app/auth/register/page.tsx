@@ -2,6 +2,7 @@
 // Roadmap 2.2: Register Page. Public route — no auth guard needed here;
 // middleware.ts only guards routes under app/(dashboard).
 
+import { Suspense } from "react";
 import RegisterForm from "@/app/components/auth/RegisterForm";
 
 export default function RegisterPage() {
@@ -19,7 +20,11 @@ export default function RegisterPage() {
           Join Kenya&apos;s creative community
         </p>
 
-        <RegisterForm />
+        <Suspense
+          fallback={<div className="text-sm text-gray-500">Loading form…</div>}
+        >
+          <RegisterForm />
+        </Suspense>
       </div>
     </main>
   );
