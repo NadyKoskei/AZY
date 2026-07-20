@@ -1,70 +1,34 @@
-import Link from 'next/link'
+
+// app/(auth)/login/page.tsx
+// Roadmap 2.3: Login Page. Public route — no auth guard needed here;
+// middleware.ts only guards routes under app/(dashboard).
+
+import LoginForm from "@/app/components/auth/LoginForm";
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-(--surface-cream) px-6 py-16 text-(--text-primary)">
-      <div className="mx-auto flex max-w-5xl flex-col overflow-hidden rounded-2xl border border-(--border-subtle) bg-white shadow-sm md:flex-row">
-        <section className="flex-1 bg-(--surface-cream) p-8 md:p-12">
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-(--azy-red)">
-            AZY ACCESS
-          </p>
-          <h1 className="font-display mb-4 text-3xl font-semibold text-(--text-primary)">
-            Welcome back
-          </h1>
-          <p className="max-w-md text-sm leading-relaxed text-(--text-secondary)">
-            Sign in to discover talent, join creative circles, and keep your work moving.
-          </p>
-        </section>
+    <main className="flex min-h-screen items-center justify-center bg-black px-4">
+      <div className="w-full max-w-sm rounded-xl bg-white p-6">
+        {/* Logo mark — swap for the real AZY wordmark/logo asset */}
+        <div className="mb-5 flex items-center gap-2">
+          <div className="h-7 w-7 rounded-md bg-green-700" />
+          <span className="text-sm font-medium">AZY</span>
+        </div>
 
-        <section className="flex-1 p-8 md:p-12">
-          <div className="rounded-xl border border-(--border-subtle) bg-(--surface-base) p-6 shadow-sm">
-            <h2 className="mb-2 text-xl font-semibold text-(--text-primary)">Log in</h2>
-            <p className="mb-6 text-sm text-(--text-secondary)">
-              Use your email and password to continue.
-            </p>
+        <h1 className="mb-1 text-lg font-medium">Welcome back</h1>
+        <p className="mb-5 text-sm text-gray-500">
+          Log in to continue creating
+        </p>
 
-            <form className="space-y-4">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-(--text-primary)" htmlFor="email">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  className="w-full rounded-lg border border-(--border-subtle) px-3 py-2 text-sm outline-none ring-0"
-                  placeholder="you@example.com"
-                />
-              </div>
+        <LoginForm />
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-(--text-primary)" htmlFor="password">
-                  Password
-                </label>
-                <input
-                  id="password"
-                  type="password"
-                  className="w-full rounded-lg border border-(--border-subtle) px-3 py-2 text-sm outline-none ring-0"
-                  placeholder="••••••••"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full rounded-lg bg-(--azy-red) px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-(--azy-red-dark)"
-              >
-                Sign in
-              </button>
-            </form>
-
-            <p className="mt-5 text-sm text-(--text-secondary)">
-              New here?{' '}
-              <Link href="/auth/register" className="font-medium text-(--azy-green)">
-                Create an account
-              </Link>
-            </p>
-          </div>
-        </section>
+        {/* Small reminder of how auth works under the hood, per
+            System Architecture 2.2 — harmless to leave visible in dev,
+            worth removing or hiding behind a debug flag before production. */}
+        <p className="mt-5 border-t border-gray-100 pt-3 text-center text-xs text-gray-400">
+          JWT stored in HttpOnly cookie · redirects to your dashboard
+        </p>
       </div>
     </main>
-  )
+  );
 }
