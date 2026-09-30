@@ -1,1 +1,21 @@
 .env
+
+
+# dependencies
+node_modules
+
+# environment
+.env
+.env.local
+.env*.local
+
+# build output
+client/.next/
+client/out/
+client/tsconfig.tsbuildinfo
+
+# logs / os
+*.log
+npm-debug.log*
+.DS_Store
+```
