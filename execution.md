@@ -410,7 +410,7 @@ product — zero config, no cold starts, generous free tier). Same single env va
 Then `CLIENT_ORIGIN` becomes your `*.vercel.app` URL. Both are valid; Render
 keeps everything on one platform, Vercel is faster and simpler for the frontend.
 
-## Step 18 — Close the CORS loop
+## Step 18 — Close the CORS loop [NADYDONE]
 
 Go back to the **`azy-api`** service → Environment → set:
 
@@ -424,7 +424,7 @@ redeploys automatically.
 `server/src/app.js` splits this on commas, so during a transition you can set
 both: `CLIENT_ORIGIN=https://azy-client.onrender.com,http://localhost:3000`.
 
-## Step 19 — Create the production admin
+## Step 19 — Create the production admin [NADYDONE]
 
 The registration endpoint refuses `role: "admin"` on purpose
 (`authController.js`), so the seed script is the only way one exists.
@@ -439,8 +439,8 @@ Or from your laptop, temporarily pointing at production:
 
 ```bash
 cd ~/MyProjects/AZY/server
-MONGODB_URI="<production URI>" SEED_ADMIN_EMAIL="you@example.com" \
-  SEED_ADMIN_PASSWORD="<strong one>" npm run seed
+MONGODB_URI="mongodb+srv://cherotichnady_db_user:dikOYteJXfPMrnSt@azydev.m2bac8o.mongodb.net" SEED_ADMIN_EMAIL="azyplatform@gmail.com" \
+  SEED_ADMIN_PASSWORD="IN@creative22" npm run seed
 ```
 
 **Then log in and change that password immediately.**
