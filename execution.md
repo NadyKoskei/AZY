@@ -398,7 +398,7 @@ New → **Web Service** → same repo.
 
 | Key | Value |
 |---|---|
-| `NEXT_PUBLIC_API_URL` | `https://azy-api.onrender.com` (no trailing slash) |
+| `NEXT_PUBLIC_API_URL` | `hhttps://azy-server.onrender.com/` (no trailing slash) |
 
 **This must be set BEFORE the first build.** `NEXT_PUBLIC_*` variables are
 inlined into the JavaScript bundle at build time, not read at runtime. If you
