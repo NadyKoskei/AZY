@@ -121,7 +121,7 @@ Open http://localhost:3000 → log in as `azytest@gmail.com` / `azy123`.
 
 # Part B — Fix these before you push or deploy
 
-## Step 7 — Add a root `.gitignore`  **[DO THIS — this one matters]**
+## Step 7 — Add a root `.gitignore`  **[DO THIS — this one matters]** [NADYDONE]
 
 **Problem:** `server/.gitignore` contains only `.env`. There is **no root
 `.gitignore`**, so `server/node_modules/` (26 MB, ~10k files) is currently
@@ -169,19 +169,20 @@ git commit -m "chore: stop tracking node_modules"
 Render picks its own default Node version if you don't say. Express 5 + Mongoose
 8 want Node 18+; you're developing on 24.
 
-**File:** `server/package.json` — add after the `"main"` line:
-
+line:
+[NADYDONE]
+**File:** `server/package.json` — add after the `"main"` 
 ```json
   "engines": { "node": ">=20" },
 ```
-
+[NADYDONE]
 **File:** `client/package.json` — add after the `"private": true` line:
 
 ```json
   "engines": { "node": ">=20" },
 ```
 
-## Step 9 — Cap the Mongo connection pool  **[DO THIS — 1 line]**
+## Step 9 — Cap the Mongo connection pool  **[DO THIS — 1 line]** [NADYDONE]
 
 Mongoose defaults to `maxPoolSize: 100`. Atlas free tier (M0) allows 500
 connections total. One instance is fine, but if Render ever restarts while the
@@ -197,14 +198,14 @@ options object, add one line under `serverSelectionTimeoutMS`:
   })
 ```
 
-## Step 10 — Rate-limit the auth routes  **[DO THIS — you're submitting this as a Cyber Security project]**
+## Step 10 — Rate-limit the auth routes  **[DO THIS — you're submitting this as a Cyber Security project]** [NADYDONE]
 
 Right now `POST /api/auth/login` can be hit unlimited times. Bcrypt makes each
 guess slow, but nothing stops an attacker from queuing thousands — and nothing
 stops them from exhausting your single Render instance's CPU doing it. This is
 the most visible security gap in the codebase.
 
-**Install:**
+**Install:** [NADYDONE]
 
 ```bash
 cd ~/MyProjects/AZY/server
@@ -213,13 +214,13 @@ npm install express-rate-limit
 
 **File:** `server/src/app.js`
 
-1. Add to the imports at the top, next to `helmet`:
+1. Add to the imports at the top, next to `helmet`: [NADYDONE]
 
 ```js
 import rateLimit from 'express-rate-limit'
 ```
 
-2. Add above the `// --- Routes ---` comment:
+2. Add above the `// --- Routes ---` comment: [NADYDONE]
 
 ```js
 // Brute-force protection on the only public endpoints (NFR-02). 20 attempts per
@@ -235,7 +236,7 @@ const authLimiter = rateLimit({
 })
 ```
 
-3. Change the auth mount from:
+3. Change the auth mount from: [NADYDONE]
 
 ```js
 app.use('/api/auth', authRoutes)
@@ -247,7 +248,7 @@ to:
 app.use('/api/auth', authLimiter, authRoutes)
 ```
 
-**Verify:**
+**Verify:** [NADYDONE]
 
 ```bash
 cd ~/MyProjects/AZY/server && npm run dev
@@ -257,7 +258,7 @@ for i in $(seq 1 21); do curl -s -o /dev/null -w "%{http_code} " -X POST \
   -d '{"email":"nobody@x.com","password":"wrong"}'; done; echo
 ```
 
-## Step 11 — Commit
+## Step 11 — Commit [NADYDONE]
 
 ```bash
 cd ~/MyProjects/AZY
@@ -276,7 +277,7 @@ Render deploys from GitHub, so this push is a prerequisite for Part D.
 You already have a working cluster (your `.env` points at a real one). These
 steps are about making it safe to expose to the internet.
 
-## Step 12 — Decide: one cluster or two?
+## Step 12 — Decide: one cluster or two? [NADYSKIPPED]
 
 **Recommendation for a 50-user test phase: one cluster, two databases.** Cheaper
 and simpler, and the free tier only gives you one cluster anyway.
@@ -294,7 +295,7 @@ Then re-run `npm run demo` to repopulate the new dev database.
 (Skip this if you'd rather keep one database — it just means your test accounts
 show up in production and you delete them by hand at Step 16.)
 
-## Step 13 — Database user with least privilege
+## Step 13 — Database user with least privilege [NADYSKIPPED]
 
 In Atlas → **Database Access**:
 
@@ -305,7 +306,7 @@ In Atlas → **Database Access**:
 4. If the password contains `@ : / ? # [ ] %`, **URL-encode it** in the
    connection string or the URI parses wrong. (`@` → `%40`, `#` → `%23`, etc.)
 
-## Step 14 — Network access
+## Step 14 — Network access [NADYDONE]
 
 In Atlas → **Network Access**:
 
@@ -317,7 +318,7 @@ In Atlas → **Network Access**:
   outbound IPs, or Atlas Private Endpoints.
 - Keep your home IP in the list too, so `npm run seed` works from your laptop.
 
-## Step 15 — Enable backups (M0 has none)
+## Step 15 — Enable backups (M0 has none) [NADYDONE]
 
 The free tier takes **no automated snapshots**. Before any demo or submission:
 
@@ -325,6 +326,8 @@ The free tier takes **no automated snapshots**. Before any demo or submission:
 # needs mongodb-database-tools installed: sudo apt install mongodb-database-tools
 mongodump --uri="<your production MONGODB_URI>" --out=./backup-$(date +%F)
 ```
+
+mongodump --uri="mongodb+srv://cherotichnady_db_user:dikOYteJXfPMrnSt@azydev.m2bac8o.mongodb.net" --out=./backup-$(date +%F)
 
 Restore with `mongorestore --uri="..." ./backup-YYYY-MM-DD`. Do this the night
 before you demo. If the project matters enough, an M10 ($9/mo) adds continuous
@@ -340,7 +343,7 @@ its URL at build time.
 
 ## Step 16 — Backend: Render **Web Service**
 
-New → **Web Service** → connect the GitHub repo.
+New → **Web Service** → connect the GitHub repo.[NADYDONE]
 
 | Setting | Value |
 |---|---|
@@ -352,7 +355,7 @@ New → **Web Service** → connect the GitHub repo.
 | Health Check Path | `/api/health` |
 
 **Environment variables** (Environment tab — these replace `server/.env`, which
-is git-ignored and never uploaded):
+is git-ignored and never uploaded): [NADYDONE]
 
 | Key | Value |
 |---|---|
@@ -373,7 +376,7 @@ and login "works" but every subsequent request is a 401.
 
 Deploy, then check: `curl https://azy-api.onrender.com/api/health`
 
-## Step 17 — Frontend: Render **Web Service** (NOT a Static Site)
+## Step 17 — Frontend: Render **Web Service** (NOT a Static Site) [NADYDONE]
 
 > **Correction to `README.md`:** the README says "Render Static Site". That will
 > not work. `client/proxy.ts` is Next.js middleware — the build output confirms
@@ -395,7 +398,7 @@ New → **Web Service** → same repo.
 
 | Key | Value |
 |---|---|
-| `NEXT_PUBLIC_API_URL` | `https://azy-api.onrender.com` (no trailing slash) |
+| `NEXT_PUBLIC_API_URL` | `hhttps://azy-server.onrender.com/` (no trailing slash) |
 
 **This must be set BEFORE the first build.** `NEXT_PUBLIC_*` variables are
 inlined into the JavaScript bundle at build time, not read at runtime. If you

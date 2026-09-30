@@ -87,6 +87,15 @@ Frontend runs on `http://localhost:3000` — backend on `http://localhost:5000`.
 > back to 3001 and every API call is then blocked by CORS. Free the port, or
 > change `CLIENT_ORIGIN` in `server/.env` to match.
 
+> **Correction to README.md:** The README says “Render Static Site”. That will
+> not work. This project uses Next.js middleware in `client/proxy.ts`, and the
+> build output confirms it runs as middleware (`ƒ Proxy (Middleware)`). Several
+> routes are also server-rendered or dynamic, including `/collectives/[id]`,
+> `/marketplace/[id]`, `/portfolio/[userId]`, and `/profile/[userId]`. A
+> static site has no server to run that middleware or dynamic rendering, so auth
+> redirects and those pages would silently break. Use a Render Web Service
+> instead.
+
 ### Seed data
 
 Two scripts, both safe to re-run — they skip anything that already exists.
@@ -140,5 +149,5 @@ azy-platform/
 
 ## Authors
 
-**Koskei Nady Cherotich** • **Irene Komen**  
+**Koskei Nady Cherotich** • 
 Nairobi, 2026

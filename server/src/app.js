@@ -6,6 +6,7 @@
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
+import rateLimit from 'express-rate-limit'
 import cookieParser from 'cookie-parser'
 
 import verifyToken from './middleware/verifyToken.js'
@@ -56,13 +57,25 @@ app.use(cookieParser())
 // Steps 4 (express-validator) and 6 (checkRole) are applied per-route, since
 // each endpoint validates different fields and allows different roles.
 
+// Brute-force protection on the only public endpoints (NFR-02). 20 attempts per
+// IP per 15 minutes is far above what a real person needs and far below what a
+// password-guessing script needs. `trust proxy` is already set above, so
+// req.ip is the client's real address on Render, not the proxy's.
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { message: 'Too many attempts. Please try again in 15 minutes.' },
+})
+
 // --- Routes ---------------------------------------------------------------
 
 // Uptime probe for Render's health check — must stay outside the auth wall.
 app.get('/api/health', (req, res) => res.json({ status: 'ok', time: new Date().toISOString() }))
 
 // The only public routes: register and login.
-app.use('/api/auth', authRoutes)
+app.use('/api/auth', authLimiter, authRoutes)
 
 // 5. verifyToken — everything mounted below this line requires a valid JWT.
 //    Roles are then checked individually, because per SRS 2.2 every role can
