@@ -1,7 +1,7 @@
 # AZY Platform — System Architecture
 
 **Stack:** MERN (MongoDB, Express.js, React, Node.js)  
-**Authors:** Koskei Nady Cherotich • Irene Komen
+**Author:** Koskei Nady Cherotich
 
 ---
 
