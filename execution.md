@@ -376,7 +376,7 @@ and login "works" but every subsequent request is a 401.
 
 Deploy, then check: `curl https://azy-api.onrender.com/api/health`
 
-## Step 17 — Frontend: Render **Web Service** (NOT a Static Site)
+## Step 17 — Frontend: Render **Web Service** (NOT a Static Site) [NADYDONE]
 
 > **Correction to `README.md`:** the README says "Render Static Site". That will
 > not work. `client/proxy.ts` is Next.js middleware — the build output confirms
