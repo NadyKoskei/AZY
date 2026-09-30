@@ -1,0 +1,91 @@
+// src/app.js
+// Builds the Express application: the middleware stack in the exact order from
+// Architecture 3, then every route module. Kept separate from server.js so the
+// app can be imported by tests without opening a port.
+
+import express from 'express'
+import cors from 'cors'
+import helmet from 'helmet'
+import cookieParser from 'cookie-parser'
+
+import verifyToken from './middleware/verifyToken.js'
+import errorHandler, { notFound } from './middleware/errorHandler.js'
+
+import authRoutes from './routes/authRoutes.js'
+import userRoutes from './routes/userRoutes.js'
+import portfolioRoutes from './routes/portfolioRoutes.js'
+import collectiveRoutes from './routes/collectiveRoutes.js'
+import membershipRoutes from './routes/membershipRoutes.js'
+import spaceRoutes from './routes/spaceRoutes.js'
+import eventRoutes from './routes/eventRoutes.js'
+import notificationRoutes from './routes/notificationRoutes.js'
+import converseRoutes from './routes/converseRoutes.js'
+import canverseRoutes from './routes/canverseRoutes.js'
+import marketplaceRoutes from './routes/marketplaceRoutes.js'
+import discoverRoutes from './routes/discoverRoutes.js'
+import adminRoutes from './routes/adminRoutes.js'
+import { search, personalFeed } from './controllers/searchController.js'
+
+const app = express()
+
+// Render terminates TLS at its proxy and forwards the request over HTTP. Without
+// this, Express thinks the connection is insecure and refuses to set the
+// `Secure` auth cookie in production.
+app.set('trust proxy', 1)
+
+// --- Middleware stack (Architecture 3, in order) --------------------------
+
+// 1. Parse JSON request bodies. The size limit stops someone posting a huge
+//    payload to exhaust memory.
+app.use(express.json({ limit: '200kb' }))
+
+// 2. CORS — only the frontend origin may call this API, and credentials:true is
+//    what permits the auth cookie to travel with the request.
+app.use(cors({
+  origin: process.env.CLIENT_ORIGIN?.split(',').map((o) => o.trim()) || 'http://localhost:3000',
+  credentials: true,
+}))
+
+// 3. Secure HTTP headers (X-Frame-Options, HSTS, no-sniff, ...). One line for a
+//    meaningful chunk of NFR-02.
+app.use(helmet())
+
+// Reads the Cookie header into req.cookies so verifyToken can find the JWT.
+app.use(cookieParser())
+
+// Steps 4 (express-validator) and 6 (checkRole) are applied per-route, since
+// each endpoint validates different fields and allows different roles.
+
+// --- Routes ---------------------------------------------------------------
+
+// Uptime probe for Render's health check — must stay outside the auth wall.
+app.get('/api/health', (req, res) => res.json({ status: 'ok', time: new Date().toISOString() }))
+
+// The only public routes: register and login.
+app.use('/api/auth', authRoutes)
+
+// 5. verifyToken — everything mounted below this line requires a valid JWT.
+//    Roles are then checked individually, because per SRS 2.2 every role can
+//    *see* every section; only some can *post* to it.
+app.use('/api/users', verifyToken, userRoutes)
+app.use('/api/portfolios', verifyToken, portfolioRoutes)
+app.use('/api/collectives', verifyToken, collectiveRoutes)
+app.use('/api/memberships', verifyToken, membershipRoutes)
+app.use('/api/spaces', verifyToken, spaceRoutes)
+app.use('/api/events', verifyToken, eventRoutes)
+app.use('/api/notifications', verifyToken, notificationRoutes)
+app.use('/api/converse', verifyToken, converseRoutes)
+app.use('/api/canverses', verifyToken, canverseRoutes)
+app.use('/api/marketplace', verifyToken, marketplaceRoutes)
+app.use('/api/discover', verifyToken, discoverRoutes)
+app.use('/api/admin', verifyToken, adminRoutes)
+
+// Two single-endpoint features that don't warrant their own route file.
+app.get('/api/search', verifyToken, search) // FR-13
+app.get('/api/feed', verifyToken, personalFeed) // FR-14
+
+// --- Error handling (must be last) ---------------------------------------
+app.use(notFound)
+app.use(errorHandler)
+
+export default app

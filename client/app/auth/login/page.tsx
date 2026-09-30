@@ -1,8 +1,10 @@
 
-// app/(auth)/login/page.tsx
-// Roadmap 2.3: Login Page. Public route — no auth guard needed here;
-// middleware.ts only guards routes under app/(dashboard).
+// app/auth/login/page.tsx  ->  /auth/login
+// Public route — no auth guard needed here. proxy.ts (the Next 16 rename of
+// middleware.ts) guards the signed-in pages under app/(app) and sends anyone
+// without a session here.
 
+import { Suspense } from "react";
 import LoginForm from "@/app/components/auth/LoginForm";
 
 export default function LoginPage() {
@@ -20,7 +22,12 @@ export default function LoginPage() {
           Log in to continue creating
         </p>
 
-        <LoginForm />
+        {/* LoginForm reads ?next= via useSearchParams, which cannot resolve
+            while Next.js prerenders this page. The Suspense boundary is what
+            lets the rest of the page stay prerendered. */}
+        <Suspense fallback={<p className="text-sm text-gray-400">Loading…</p>}>
+          <LoginForm />
+        </Suspense>
 
         {/* Small reminder of how auth works under the hood, per
             System Architecture 2.2 — harmless to leave visible in dev,
