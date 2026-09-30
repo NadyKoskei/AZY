@@ -82,6 +82,43 @@ npm run dev
 
 Frontend runs on `http://localhost:3000` — backend on `http://localhost:5000`.
 
+> The frontend **must** run on port 3000, because that is the origin listed in
+> the backend's `CLIENT_ORIGIN`. If port 3000 is busy Next.js silently falls
+> back to 3001 and every API call is then blocked by CORS. Free the port, or
+> change `CLIENT_ORIGIN` in `server/.env` to match.
+
+### Seed data
+
+Two scripts, both safe to re-run — they skip anything that already exists.
+
+```bash
+# From /server — creates the first admin + a few Discover articles
+npm run seed
+
+# From /server — creates demo accounts and fills every section with content
+npm run demo
+```
+
+`npm run demo` is the quickest way to see the platform working. It creates one
+account per role, all sharing the password `azy123`:
+
+| Email | Role | What it can do |
+|---|---|---|
+| `azytest@gmail.com` | Admin | **All access** — post to every section, plus `/admin` moderation |
+| `artist@azy.test` | Artist | Portfolio, Marketplace listings, Canverses, join collectives |
+| `collective@azy.test` | Collective | Owns a collective; posts its events; approves members |
+| `space@azy.test` | Space | Owns space listings; posts their events |
+| `enthusiast@azy.test` | Enthusiast | Browses everything; posts to Converse only |
+
+Logging in as each one is the clearest way to see the SRS 2.2 rule in action:
+every role sees **the same pages**, and only the available *actions* change.
+
+> **Before deploying:** delete these demo accounts or change their passwords.
+> `azy123` is deliberately weak for local convenience. Note the registration
+> endpoint still enforces an 8-character minimum (NFR-01) — the demo script
+> writes to the database directly, which is the only reason a shorter password
+> is possible.
+
 ---
 
 ## Project Structure
