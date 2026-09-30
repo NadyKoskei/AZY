@@ -78,12 +78,15 @@ export default function RegisterForm() {
       // creates User + Profile docs, see System Architecture 3.2 and 9.3.
       await api.post("/api/auth/register", payload);
 
-      // Roadmap 2.2: "Redirect to /login on success"
-      router.push("/login");
-    } catch (err: any) {
+      // Send them to the login page. NOTE the "/auth/" prefix — the route is
+      // app/auth/login/page.tsx, so "/login" alone would 404.
+      router.push("/auth/login");
+    } catch (err) {
       // Common case: email already registered (backend returns 409/400).
+      // Axios errors are typed `unknown`, so narrow before reading.
+      const e = err as { response?: { data?: { message?: string } } };
       setServerError(
-        err?.response?.data?.message ?? "Something went wrong. Try again."
+        e?.response?.data?.message ?? "Something went wrong. Try again."
       );
     } finally {
       setIsSubmitting(false);

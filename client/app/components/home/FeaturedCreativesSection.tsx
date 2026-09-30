@@ -1,7 +1,6 @@
 'use client'
 
-import Link from 'next/link'
-import { Palette, Building2, Users, MapPin, ArrowRight } from 'lucide-react'
+import { Palette, Building2, Users, MapPin } from 'lucide-react'
 
 const FEATURED = [
   {

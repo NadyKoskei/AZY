@@ -5,7 +5,7 @@
 "use client";
 
 import { useState, FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import api from "@/lib/axios";
 import { LoginPayload, DecodedUser, UserRole } from "@/types/auth";
 
@@ -23,6 +23,10 @@ const DASHBOARD_BY_ROLE: Record<UserRole | "admin", string> = {
 
 export default function LoginForm() {
   const router = useRouter();
+  // Reads ?next=… , which proxy.ts sets when it redirects a signed-out visitor
+  // away from a protected page. The login page wraps this component in
+  // <Suspense> because useSearchParams cannot resolve during prerendering.
+  const searchParams = useSearchParams();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -56,15 +60,26 @@ export default function LoginForm() {
       const res = await api.post<{ user: DecodedUser }>("/api/auth/login", payload);
       const { role } = res.data.user;
 
-      // middleware.ts (Roadmap 1.4) re-checks this role server-side on every
-      // protected route — this redirect is just for a smooth first landing.
-      router.push(DASHBOARD_BY_ROLE[role] ?? "/dashboard");
-    } catch (err: any) {
+      // proxy.ts (the Next 16 rename of middleware.ts) re-checks this role
+      // server-side on every protected route — this redirect is just for a
+      // smooth first landing.
+      //
+      // If proxy.ts bounced the user here from a protected page it appended
+      // ?next=/that-page, so send them back there instead of the dashboard.
+      // Only same-site paths are honoured: a value like "https://evil.example"
+      // would otherwise turn this form into an open redirect.
+      const next = searchParams.get("next");
+      const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+
+      router.push(safeNext ?? DASHBOARD_BY_ROLE[role] ?? "/dashboard");
+    } catch (err) {
       // Roadmap 2.3: "Show error message on invalid credentials"
+      // Axios errors are typed as `unknown` here, so narrow before reading.
+      const e = err as { response?: { status?: number; data?: { message?: string } } };
       setServerError(
-        err?.response?.status === 401
+        e?.response?.status === 401
           ? "Incorrect email or password."
-          : err?.response?.data?.message ?? "Something went wrong. Try again."
+          : e?.response?.data?.message ?? "Something went wrong. Try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -108,11 +123,14 @@ export default function LoginForm() {
       />
       {errors.password && <p className="mb-1 text-xs text-(--azy-red)">{errors.password}</p>}
 
-      <p className="mb-6 mt-1 text-right text-xs">
-        <a href="/forgot-password" className="text-(--azy-green)">
-          Forgot password?
-        </a>
-      </p>
+      {/* Password reset is not part of this version — the SRS scopes it out —
+          so there is deliberately no "Forgot password?" link here. A dead link
+          to /forgot-password would just 404.
+          TO ADD IT LATER you would need: a POST /api/auth/forgot endpoint that
+          emails a signed, single-use token, plus a /auth/reset page that posts
+          the token and new password back. That needs an email service, which is
+          why it is out of scope for now. */}
+      <div className="mb-6" />
 
       <button
         type="submit"
