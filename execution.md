@@ -1,628 +1,352 @@
-# AZY — Execution Guide
+# AZY — What's left to do
 
-Everything you have to do, in order, to take this repository from "code exists"
-to "running platform other people can log into".
+Everything below is **outstanding**. Steps you have already completed have been
+removed from this file rather than left ticked off.
 
-Each step names **the exact file** and **the exact command**. Steps marked
-**[DONE]** were verified working on this machine on 2026-09-10 — read them, tick
-them off, and move on. Steps marked **[DO THIS]** are outstanding.
+The project now runs **entirely on your machine**. The Render deployment is
+gone and no code refers to it any more. Deployment is covered at the end, as
+guidance for when you choose to do it — not as a prerequisite.
 
-Stack stays MERN throughout: **M**ongoDB Atlas · **E**xpress · **R**eact (via
-Next.js) · **N**ode.
-
----
-
-## Part 0 — What already works (verified, don't redo)
-
-I ran these checks before writing this guide:
-
-| Check | Result |
-|---|---|
-| `server/.env` exists and is filled in | Real Atlas URI (db name `azy`), 96-char `JWT_SECRET` — **not** placeholders |
-| Server boots | `[db] connected to MongoDB (azy)` → `listening on http://localhost:5000` |
-| `GET /api/health` | `{"status":"ok"}` |
-| Login as `azytest@gmail.com` / `azy123` | 200, cookie set, `/api/auth/me` returns the admin |
-| All authed endpoints (`/feed`, `/canverses`, `/converse`, `/marketplace`, `/events`, `/spaces`, `/discover`, `/notifications`, `/admin/stats`) | all **200** |
-| Database contents | 5 users, 12 collections, all indexes built (incl. `coordinates_2dsphere` for the map) |
-| Unique indexes actually applied | `users.email`, `profiles.userId`, `collectives.name`, `memberships.(userId, collectiveId)` ✓ |
-| `client` TypeScript | `npx tsc --noEmit` → clean |
-| `client` production build | `npm run build` → succeeds, 17 routes, middleware (`Proxy`) active |
-
-**So: the app already runs locally.** The work left is (a) three repo hygiene
-fixes, (b) hardening, (c) getting it onto the internet.
+**Stack:** MongoDB Atlas · Express · React (Next.js 16) · Node 24
+**Media:** Cloudinary (photos + video) — MongoDB only ever stores the URL.
 
 ---
 
-# Part A — Local run (confirm it works on your side)
+## Before anything else — two things changed under you
 
-## Step 1 — Check Node version  **[DONE — v24.15.0]**
+**1. Your database was never called `azy`.**
+`MONGODB_URI` had no database name on the end of it, so the driver silently
+used Atlas's default database, `test`. That is where your old data went.
 
-```bash
-node -v   # must be v18 or newer
-```
+`server/.env` now ends `.../azy?retryWrites=true&w=majority`, so the app reads
+and writes a properly named `azy` database. The seeds below have already been
+run against it. Your old `test` database is untouched if you ever need it.
 
-## Step 2 — Install dependencies  **[DONE]**
+**2. `next-cloudinary` was installed in the server by mistake.**
+It is a React component library for Next.js and cannot run inside Express. It
+has been removed and replaced with `cloudinary` (the official Node SDK) and
+`multer` (which parses the uploaded file out of the request).
+
+---
+
+# Part A — Run it locally
+
+## Step 1 — Install dependencies [NADYDONE]
+
+Only the server changed, but run both to be safe.
 
 ```bash
 cd ~/MyProjects/AZY/server && npm install
 cd ~/MyProjects/AZY/client && npm install
 ```
 
-## Step 3 — `server/.env`  **[DONE]**
+## Step 2 — Start both servers [NADYDONE]
 
-Already present and filled. For reference, the keys it must contain (documented
-in `server/.env.example`):
-
-```
-MONGODB_URI, JWT_SECRET, JWT_EXPIRES_IN, CLIENT_ORIGIN, PORT, NODE_ENV,
-SEED_ADMIN_NAME, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD, DEMO_EMAIL, DEMO_PASSWORD
-```
-
-`server/src/server.js` exits at boot if `JWT_SECRET` is missing, and
-`server/src/config/db.js` throws if `MONGODB_URI` is missing — so a bad `.env`
-fails loudly, not mysteriously.
-
-## Step 4 — `client/.env.local`  **[DONE]**
-
-**File:** `client/.env.local`
-
-```
-NEXT_PUBLIC_API_URL=http://localhost:5000
-```
-
-Read by `client/lib/axios.ts` as the axios `baseURL`. If it were missing, every
-request would go to the Next.js server and 404.
-
-## Step 5 — Seed the database  **[DONE — 5 users present]**
-
-**File:** `server/src/seed.js` and `server/src/demoSeed.js`. Both are safe to
-re-run; they skip whatever already exists.
+Two terminals, both left running:
 
 ```bash
-cd ~/MyProjects/AZY/server
-npm run demo   # 5 accounts, one per role, + content in every section
-npm run seed   # first real admin + 3 Discover articles
+# terminal 1 — the API
+cd ~/MyProjects/AZY/server && npm run dev     # http://localhost:5000
+
+# terminal 2 — the frontend
+cd ~/MyProjects/AZY/client && npm run dev     # http://localhost:3000
 ```
 
-Current accounts in your DB (all password `azy123`):
+Open <http://localhost:3000>.
 
-| Email | Role |
-|---|---|
-| `azytest@gmail.com` | admin (all-access) |
-| `artist@azy.test` | artist |
-| `collective@azy.test` | collective |
-| `space@azy.test` | space |
-| `enthusiast@azy.test` | enthusiast |
+> **The frontend must be on port 3000.** It is the value of `CLIENT_ORIGIN` in
+> `server/.env`. If 3000 is busy, Next.js quietly uses 3001 and every API call
+> then fails CORS with a confusing browser error. Either free port 3000, or
+> change `CLIENT_ORIGIN` to match.
 
-Note `npm run seed` has **not** been run yet — `admin@azy.co.ke` is not in the
-database. That's fine locally (the demo admin covers it), but you *will* need it
-in production (Step 15).
+## Step 3 — Log in and click through every section
 
-## Step 6 — Run both servers  **[DONE]**
+All demo passwords are `azy123`.
 
-Two terminals:
+| Email | Role | What only this role can do |
+|---|---|---|
+| `azytest@gmail.com` | admin | everything, plus `/admin` |
+| `artist@azy.test` | artist | post to Canverses, keep a portfolio, sell |
+| `collective@azy.test` | collective | create a collective, post events |
+| `space@azy.test` | space | list a space on the map, post events |
+| `enthusiast@azy.test` | enthusiast | browse everything, post to Converse |
 
-```bash
-# terminal 1
-cd ~/MyProjects/AZY/server && npm run dev
+Your real admin is `azyplatform@gmail.com` / `IN@creative22`.
+**Change that password the first time you log in.**
 
-# terminal 2
-cd ~/MyProjects/AZY/client && npm run dev
-```
+## Step 4 — Test the new upload flow  ← the thing to check first
 
-Open http://localhost:3000 → log in as `azytest@gmail.com` / `azy123`.
+This is the headline change, so verify it before anything else.
 
-> **The frontend must be on port 3000.** It's the origin in `CLIENT_ORIGIN`. If
-> 3000 is busy Next.js quietly uses 3001 and every API call dies on CORS with a
-> confusing browser error. Either free port 3000 or change `CLIENT_ORIGIN` in
-> `server/.env` to match.
+1. Log in as `artist@azy.test`.
+2. Account menu (top right) → **Upload media**.
+3. Drag in a photo **and a video**. Watch the progress bar.
+4. Confirm the video tile shows a play badge and a duration.
+5. Click **Post** on the video → choose **Canverses** → **Post it**.
+6. Go to `/canverses`. **The video should play in the feed.** That is the whole
+   point of bringing Cloudinary in — MongoDB only holds the URL.
+7. Back on your profile, the tile now shows a green "Canverses" chip. Click it
+   to take the post down again.
+8. Try to delete a file while it is still posted → it should refuse and tell
+   you to unpublish first.
+
+If the upload fails with a 502, the cause is almost always the Cloudinary keys
+in `server/.env`. Check them against your Cloudinary dashboard → Settings →
+API Keys.
+
+## Step 5 — Test the map
+
+Go to `/spaces/map`.
+
+- The tiles should look like a modern map app, not plain OpenStreetMap.
+- Press **Near me** → the browser asks permission → a blue pulsing dot appears
+  with a lighter accuracy ring around it.
+- The zoom buttons are bottom-right; the Map/Satellite toggle is bottom-left.
+- Click a pin → an info card with a **Directions** button.
+- Type in the search box and use the type chips to filter.
+
+> Geolocation needs either `localhost` or HTTPS. It works on
+> `http://localhost:3000`, but **not** if you open the site by your machine's
+> LAN IP (e.g. `http://192.168.1.5:3000`) — browsers block it there. If you
+> want to demo on a phone, use `npx localtunnel --port 3000` or similar.
 
 ---
 
-# Part B — Fix these before you push or deploy
+# Part B — Things only you can do
 
-## Step 7 — Add a root `.gitignore`  **[DO THIS — this one matters]** [NADYDONE]
+## Step 6 — Replace the placeholder content on the landing page  **[DO THIS]**
 
-**Problem:** `server/.gitignore` contains only `.env`. There is **no root
-`.gitignore`**, so `server/node_modules/` (26 MB, ~10k files) is currently
-untracked-but-not-ignored and will be swept into your next `git add .`.
+Three places state things that are not true. An examiner will check.
 
-**File to create:** `/home/koskei-nady/MyProjects/AZY/.gitignore`
+| File | What to fix |
+|---|---|
+| `client/app/components/home/HeroSection.tsx` | The stats (`1,200+ creatives`, `340+ spaces`, `80+ collectives`, `47 counties`) are invented. Replace with real counts, or reword so they do not read as measurements. |
+| `client/app/components/home/FeaturedCreativesSection.tsx` | The three "featured" people are fictional. Either caption the section as illustrative, or swap in real consenting accounts. |
+| `client/app/components/home/ContactSection.tsx` | The phone number is `0700 000 000`. Put a real one in, or remove the card. |
 
-```gitignore
-# dependencies
-node_modules/
+Each of those files carries a `NOTE FOR YOU:` comment at the top saying the
+same thing, so you cannot miss them while editing.
 
-# environment
-.env
-.env.local
-.env*.local
+## Step 7 — Change the admin password  **[DO THIS]**
 
-# build output
-client/.next/
-client/out/
-client/tsconfig.tsbuildinfo
+`IN@creative22` is written in plain text in `server/.env`, in `Info.md`, and in
+this file. Log in as `azyplatform@gmail.com`, change it, and then delete the
+`SEED_ADMIN_PASSWORD` line from `server/.env`.
 
-# logs / os
-*.log
-npm-debug.log*
-.DS_Store
+## Step 8 — Decide what happens to `Info.md`  **[DO THIS]**
+
+`Info.md` contains your live database password, your JWT secret and your
+Cloudinary API secret in plain text. The root `.gitignore` does list it, so it
+is not in the repository — but confirm that before you submit anything:
+
+```bash
+cd ~/MyProjects/AZY
+git ls-files | grep -i info.md     # must print NOTHING
+```
+
+If it prints `Info.md`, it was committed at some point and the secrets are in
+your git history. In that case rotate all three credentials (new Atlas
+password, new JWT secret, new Cloudinary key) rather than just deleting the
+file.
+
+## Step 9 — Stop tracking `node_modules`  **[DO THIS — 2 commands]**
+
+`server/node_modules` is currently **committed to git** — about 3,000 files.
+The `.gitignore` rules were added afterwards, and git keeps tracking files it
+already knows about.
+
+```bash
+cd ~/MyProjects/AZY
+git rm -r --cached server/node_modules client/node_modules
+git commit -m "chore: stop tracking node_modules"
 ```
 
 Then confirm it worked:
 
 ```bash
-cd ~/MyProjects/AZY
-git check-ignore -v server/node_modules/mongoose/package.json   # should print the rule
-git status --short | grep node_modules                          # should print nothing
+git ls-files | grep -c node_modules      # must print 0
 ```
 
-If you have *already* committed `node_modules` at some point:
+## Step 10 — Back up the database before your demo  **[DO THIS]**
+
+Atlas's free tier takes **no automatic snapshots at all**. If you drop a
+collection the night before submitting, it is simply gone.
 
 ```bash
-git rm -r --cached server/node_modules client/node_modules
-git commit -m "chore: stop tracking node_modules"
+# one-off install
+sudo apt install mongodb-database-tools
+
+# run this the night before any demo
+mongodump --uri="mongodb+srv://cherotichnady_db_user:dikOYteJXfPMrnSt@azydev.m2bac8o.mongodb.net/azy" \
+  --out=./backup-$(date +%F)
 ```
 
-## Step 8 — Pin the Node version for Render  **[DO THIS]**
+Restore with `mongorestore --uri="..." ./backup-YYYY-MM-DD`.
 
-Render picks its own default Node version if you don't say. Express 5 + Mongoose
-8 want Node 18+; you're developing on 24.
+---
 
-line:
-[NADYDONE]
-**File:** `server/package.json` — add after the `"main"` 
-```json
-  "engines": { "node": ">=20" },
-```
-[NADYDONE]
-**File:** `client/package.json` — add after the `"private": true` line:
+# Part C — Checks before you submit
 
-```json
-  "engines": { "node": ">=20" },
-```
-
-## Step 9 — Cap the Mongo connection pool  **[DO THIS — 1 line]** [NADYDONE]
-
-Mongoose defaults to `maxPoolSize: 100`. Atlas free tier (M0) allows 500
-connections total. One instance is fine, but if Render ever restarts while the
-old instance is draining you can briefly double up. Ten is generous for 50 users.
-
-**File:** `server/src/config/db.js` — inside the existing `mongoose.connect()`
-options object, add one line under `serverSelectionTimeoutMS`:
-
-```js
-  await mongoose.connect(uri, {
-    serverSelectionTimeoutMS: 10_000,
-    maxPoolSize: 10, // M0 allows 500 connections cluster-wide; 10 is ample for ~50 users
-  })
-```
-
-## Step 10 — Rate-limit the auth routes  **[DO THIS — you're submitting this as a Cyber Security project]** [NADYDONE]
-
-Right now `POST /api/auth/login` can be hit unlimited times. Bcrypt makes each
-guess slow, but nothing stops an attacker from queuing thousands — and nothing
-stops them from exhausting your single Render instance's CPU doing it. This is
-the most visible security gap in the codebase.
-
-**Install:** [NADYDONE]
+Run all four. Each one catches something the others don't.
 
 ```bash
-cd ~/MyProjects/AZY/server
-npm install express-rate-limit
+cd ~/MyProjects/AZY/client && npx tsc --noEmit    # types — must be silent
+cd ~/MyProjects/AZY/client && npm run build       # production build must pass
+cd ~/MyProjects/AZY && git status --short         # no node_modules, no .env, no Info.md
+cd ~/MyProjects/AZY/server && npm run dev         # must print "[db] connected to MongoDB (azy)"
 ```
 
-**File:** `server/src/app.js`
+And by hand, in a fresh private window:
 
-1. Add to the imports at the top, next to `helmet`: [NADYDONE]
+1. Register a brand-new account → lands on the dashboard.
+2. **Hard refresh.** Still signed in? → the auth cookie works.
+3. Visit `/dashboard` while signed out → redirected to
+   `/auth/login?next=/dashboard`. This proves `client/proxy.ts` is running.
+4. Upload a photo and a video → post the video to Canverses → confirm it plays.
+5. Log in as a non-admin → `/admin` redirects to `/dashboard`.
+6. Log in as the admin → `/admin` loads, and you can suspend a user.
+7. Post to Converse with a photo attached → it appears in the feed.
+8. `/spaces/map` → pins render, "Near me" works.
+9. Log out → `/dashboard` redirects to login.
 
-```js
-import rateLimit from 'express-rate-limit'
-```
-
-2. Add above the `// --- Routes ---` comment: [NADYDONE]
-
-```js
-// Brute-force protection on the only public endpoints (NFR-02). 20 attempts per
-// IP per 15 minutes is far above what a real person needs and far below what a
-// password-guessing script needs. `trust proxy` is already set above, so
-// req.ip is the client's real address on Render, not the proxy's.
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 20,
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  message: { message: 'Too many attempts. Please try again in 15 minutes.' },
-})
-```
-
-3. Change the auth mount from: [NADYDONE]
-
-```js
-app.use('/api/auth', authRoutes)
-```
-
-to:
-
-```js
-app.use('/api/auth', authLimiter, authRoutes)
-```
-
-**Verify:** [NADYDONE]
+### Rate limiting still works (your security requirement, NFR-02)
 
 ```bash
-cd ~/MyProjects/AZY/server && npm run dev
-# in another terminal — the 21st should return 429
+# the 21st attempt must return 429
 for i in $(seq 1 21); do curl -s -o /dev/null -w "%{http_code} " -X POST \
   http://localhost:5000/api/auth/login -H 'Content-Type: application/json' \
   -d '{"email":"nobody@x.com","password":"wrong"}'; done; echo
 ```
 
-## Step 11 — Commit [NADYDONE]
-
-```bash
-cd ~/MyProjects/AZY
-git add -A
-git status          # LOOK at this list. No node_modules, no .env, no .env.local.
-git commit -m "chore: gitignore, node engines, connection pool, auth rate limiting"
-git push origin master
-```
-
-Render deploys from GitHub, so this push is a prerequisite for Part D.
-
 ---
 
-# Part C — MongoDB Atlas (production)
+# Part D — Deploying later (guidance only — not needed to submit)
 
-You already have a working cluster (your `.env` points at a real one). These
-steps are about making it safe to expose to the internet.
+Nothing in the codebase depends on this. Do it only if you want a public URL.
 
-## Step 12 — Decide: one cluster or two? [NADYSKIPPED]
+### What has to change
 
-**Recommendation for a 50-user test phase: one cluster, two databases.** Cheaper
-and simpler, and the free tier only gives you one cluster anyway.
-
-Your current URI ends `.../azy?retryWrites=true&w=majority`. The `azy` there is
-the database name. For production, use a *different* database name on the same
-cluster so your test data and real data never mix:
-
-- Local dev → `.../azy_dev?...`
-- Production → `.../azy?...`
-
-**File:** `server/.env` → change the db segment of `MONGODB_URI` to `azy_dev`.
-Then re-run `npm run demo` to repopulate the new dev database.
-
-(Skip this if you'd rather keep one database — it just means your test accounts
-show up in production and you delete them by hand at Step 16.)
-
-## Step 13 — Database user with least privilege [NADYSKIPPED]
-
-In Atlas → **Database Access**:
-
-1. Create a *separate* user for production (don't reuse your dev one).
-2. Built-in role: **Read and write to any database** is acceptable for now.
-   Tighter option: **Only read and write to** → `azy`.
-3. Use a long generated password. Copy it — Atlas shows it once.
-4. If the password contains `@ : / ? # [ ] %`, **URL-encode it** in the
-   connection string or the URI parses wrong. (`@` → `%40`, `#` → `%23`, etc.)
-
-## Step 14 — Network access [NADYDONE]
-
-In Atlas → **Network Access**:
-
-- Render's free tier does **not** give you static outbound IPs, so you must add
-  `0.0.0.0/0` ("allow access from anywhere") for the backend to connect.
-- This is safe-ish because the database still requires the username + password —
-  but say so explicitly in your dissertation's limitations section rather than
-  leaving it unexplained. The proper fix is a paid Render plan with static
-  outbound IPs, or Atlas Private Endpoints.
-- Keep your home IP in the list too, so `npm run seed` works from your laptop.
-
-## Step 15 — Enable backups (M0 has none) [NADYDONE]
-
-The free tier takes **no automated snapshots**. Before any demo or submission:
-
-```bash
-# needs mongodb-database-tools installed: sudo apt install mongodb-database-tools
-mongodump --uri="<your production MONGODB_URI>" --out=./backup-$(date +%F)
-```
-
-mongodump --uri="mongodb+srv://cherotichnady_db_user:dikOYteJXfPMrnSt@azydev.m2bac8o.mongodb.net" --out=./backup-$(date +%F)
-
-Restore with `mongorestore --uri="..." ./backup-YYYY-MM-DD`. Do this the night
-before you demo. If the project matters enough, an M10 ($9/mo) adds continuous
-backups — but for a 50-user test phase, manual `mongodump` is proportionate.
-
----
-
-# Part D — Deploy to Render
-
-Your repo is a monorepo (`client/` + `server/` in one repo), so each service
-needs its **Root Directory** set. Deploy the backend first — the frontend needs
-its URL at build time.
-
-## Step 16 — Backend: Render **Web Service**
-
-New → **Web Service** → connect the GitHub repo.[NADYDONE]
-
-| Setting | Value |
-|---|---|
-| Name | `azy-api` |
-| Root Directory | `server` |
-| Runtime | Node |
-| Build Command | `npm install` |
-| Start Command | `npm start` |
-| Health Check Path | `/api/health` |
-
-**Environment variables** (Environment tab — these replace `server/.env`, which
-is git-ignored and never uploaded): [NADYDONE]
-
-| Key | Value |
-|---|---|
-| `MONGODB_URI` | production URI from Step 13 |
-| `JWT_SECRET` | **a new one**, not your local one. Generate: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
-| `JWT_EXPIRES_IN` | `2h` |
-| `CLIENT_ORIGIN` | `https://azy-client.onrender.com` — fill in after Step 17, see Step 18 |
-| `PORT` | `10000` (Render's convention; `server.js` reads `process.env.PORT`) |
-| `NODE_ENV` | `production` |
-| `SEED_ADMIN_NAME` | `AZY Admin` |
-| `SEED_ADMIN_EMAIL` | your real admin email |
-| `SEED_ADMIN_PASSWORD` | a strong password you'll change on first login |
-
-`NODE_ENV=production` is load-bearing: `server/src/utils/token.js` switches the
-auth cookie to `Secure` + `SameSite=None` only in production, which is what lets
-it survive the cross-domain hop between the two Render services. Get this wrong
-and login "works" but every subsequent request is a 401.
-
-Deploy, then check: `curl https://azy-api.onrender.com/api/health`
-
-## Step 17 — Frontend: Render **Web Service** (NOT a Static Site) [NADYDONE]
-
-> **Correction to `README.md`:** the README says "Render Static Site". That will
-> not work. `client/proxy.ts` is Next.js middleware — the build output confirms
-> it (`ƒ Proxy (Middleware)`), and four routes are server-rendered on demand
-> (`/collectives/[id]`, `/marketplace/[id]`, `/portfolio/[userId]`,
-> `/profile/[userId]`). A static site has no server to run any of that, so your
-> auth redirects and dynamic pages would silently break. Use a Web Service.
-
-New → **Web Service** → same repo.
-
-| Setting | Value |
-|---|---|
-| Name | `azy-client` |
-| Root Directory | `client` |
-| Build Command | `npm install && npm run build` |
-| Start Command | `npm start` |
-
-**Environment variable:**
-
-| Key | Value |
-|---|---|
-| `NEXT_PUBLIC_API_URL` | `hhttps://azy-server.onrender.com/` (no trailing slash) |
-
-**This must be set BEFORE the first build.** `NEXT_PUBLIC_*` variables are
-inlined into the JavaScript bundle at build time, not read at runtime. If you
-add it after deploying, you must trigger a **Manual Deploy → Clear build cache &
-deploy**, or the bundle keeps pointing at `localhost:5000`.
-
-*Alternative:* deploy the frontend to **Vercel** instead (Next.js is their
-product — zero config, no cold starts, generous free tier). Same single env var.
-Then `CLIENT_ORIGIN` becomes your `*.vercel.app` URL. Both are valid; Render
-keeps everything on one platform, Vercel is faster and simpler for the frontend.
-
-## Step 18 — Close the CORS loop [NADYDONE]
-
-Go back to the **`azy-api`** service → Environment → set:
-
-```
-CLIENT_ORIGIN=https://azy-client.onrender.com
-```
-
-(the actual URL Render gave the frontend, no trailing slash). Save — Render
-redeploys automatically.
-
-`server/src/app.js` splits this on commas, so during a transition you can set
-both: `CLIENT_ORIGIN=https://azy-client.onrender.com,http://localhost:3000`.
-
-## Step 19 — Create the production admin [NADYDONE]
-
-The registration endpoint refuses `role: "admin"` on purpose
-(`authController.js`), so the seed script is the only way one exists.
-
-Easiest route — Render dashboard → `azy-api` → **Shell** tab:
-
-```bash
-npm run seed
-```
-
-Or from your laptop, temporarily pointing at production:
-
-```bash
-cd ~/MyProjects/AZY/server
-MONGODB_URI="mongodb+srv://cherotichnady_db_user:dikOYteJXfPMrnSt@azydev.m2bac8o.mongodb.net" SEED_ADMIN_EMAIL="azyplatform@gmail.com" \
-  SEED_ADMIN_PASSWORD="IN@creative22" npm run seed
-```
-
-**Then log in and change that password immediately.**
-
-## Step 20 — Do NOT run `npm run demo` in production
-
-`azy123` is a 6-character password that only exists because the demo script
-writes to the DB directly, bypassing the 8-character registration minimum
-(NFR-01). Five known accounts with a known weak password on a public URL is an
-open door — and an examiner will notice.
-
-If you already ran it against production, the cleanest removal is through the
-`/admin` panel: log in as your real admin, find each demo account and delete it.
-`adminController.js` already handles the orphaned references that a raw database
-delete would leave behind (see the comment at line 74) — so prefer this over
-deleting the rows by hand.
-
-If the panel is not reachable for some reason, this script does the same lookup
-from the command line. Create it as **`server/src/removeDemo.js`**:
-
-```js
-// src/removeDemo.js — one-off cleanup. Run with:
-//   MONGODB_URI="<production URI>" node src/removeDemo.js
-// It PRINTS what it would remove. Set CONFIRM=yes to actually delete.
-import 'dotenv/config'
-import mongoose from 'mongoose'
-import connectDB from './config/db.js'
-import User from './models/User.js'
-
-const EMAILS = [
-  'azytest@gmail.com',
-  'artist@azy.test',
-  'collective@azy.test',
-  'space@azy.test',
-  'enthusiast@azy.test',
-]
-
-await connectDB()
-const users = await User.find({ email: { $in: EMAILS } }).select('email role').lean()
-console.log('demo accounts found:', users.map((u) => u.email))
-
-if (process.env.CONFIRM === 'yes') {
-  const { deletedCount } = await User.deleteMany({ _id: { $in: users.map((u) => u._id) } })
-  console.log(`deleted ${deletedCount} account(s).`)
-} else {
-  console.log('dry run — re-run with CONFIRM=yes to delete.')
-}
-
-await mongoose.disconnect()
-```
-
-```bash
-cd ~/MyProjects/AZY/server
-MONGODB_URI="<production URI>" node src/removeDemo.js                # dry run
-MONGODB_URI="<production URI>" CONFIRM=yes node src/removeDemo.js    # delete
-```
-
-Note this removes the user rows only — their profiles, posts and listings stay
-behind as orphans, which is why the `/admin` panel is the better route.
-
----
-
-# Part E — Post-deploy verification
-
-Work through this in a **fresh incognito window**, in this order. Each line
-tests something the previous one doesn't.
-
-1. `curl https://azy-api.onrender.com/api/health` → `{"status":"ok",...}`
-2. Frontend home page loads, hero image and fonts render.
-3. Visit `/dashboard` while signed out → redirected to `/auth/login?next=/dashboard`
-   *(this proves `proxy.ts` middleware is running — the thing a Static Site
-   would have broken).*
-4. Register a new account → lands on the dashboard.
-5. **Hard refresh.** Still signed in? → the cross-domain cookie works. Still
-   signed in is the single most likely thing to fail; if you get bounced to
-   login, the cause is almost always `NODE_ENV` not being `production` on the
-   API, or a trailing slash in `CLIENT_ORIGIN`.
-6. Open DevTools → Application → Cookies → `azy_token` shows `HttpOnly` ✓
-   `Secure` ✓ `SameSite=None` ✓.
-7. `/spaces/map` renders Leaflet tiles and markers.
-8. Post to Converse → appears in the feed.
-9. Log in as the admin → `/admin` loads. Log in as a non-admin → `/admin`
-   redirects to `/dashboard`.
-10. Log out → cookie gone → `/dashboard` redirects to login.
-
-**Expect a ~50-second delay on the very first request** after a quiet period.
-Render's free tier spins services down after ~15 minutes idle. Both services
-sleep independently, so a cold morning load can hit two cold starts. For a live
-demo, load the site 2 minutes before you present. If that's unacceptable, the
-paid Starter tier removes it.
-
----
-
-# Part F — Is the database good enough for 50 users?
-
-**Short answer: comfortably yes.** Storage and throughput aren't close to being
-the constraint. Measured from your actual database just now:
-
-| Metric | Now (5 users + demo content) | Atlas M0 free tier limit |
+| Setting | Local (now) | Deployed |
 |---|---|---|
-| Data size | 0.01 MB | — |
-| Storage size | 0.28 MB | **512 MB** |
-| Index size | 0.89 MB | (counts toward the 512 MB) |
-| Collections | 12 | 500 |
-| Connections | ~5 | 500 |
+| `NODE_ENV` | `development` | `production` |
+| `CLIENT_ORIGIN` | `http://localhost:3000` | your frontend's URL, **no trailing slash** |
+| `PORT` | `5000` | whatever the host assigns |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:5000` | your API's URL, **no trailing slash** |
+| `JWT_SECRET` | the local one | a **newly generated** one |
 
-**Projection to 50 users.** Per active user: 1 user doc + 1 profile + say 20
-content documents (portfolio items, posts, listings, canverses, notifications) —
-call it 50 KB generously, since every document stores image *URLs*, never image
-bytes. 50 × 50 KB ≈ **2.5 MB of data**. Indexes roughly track data size at this
-scale plus the ~0.9 MB fixed floor you already have — call it **5–8 MB total**.
+`NODE_ENV=production` is load-bearing. `server/src/utils/token.js` only switches
+the auth cookie to `Secure` + `SameSite=None` in production, and that is what
+lets the cookie survive the hop between two different domains. Get it wrong and
+login appears to work but every request afterwards is a 401.
 
-That is **under 2% of the free tier**. You would need somewhere north of 3,000
-active users to worry about the 512 MB ceiling.
+### The order to do it in
 
-**Throughput.** M0 is shared CPU and throttles at roughly 100 operations/second.
-50 registered users means maybe 5–10 concurrent at peak; a page load costs a
-handful of queries. You're an order of magnitude below the throttle.
+1. **Deploy the API first.** Its root directory is `server`, build command
+   `npm install`, start command `npm start`, health check `/api/health`.
+   Set every variable from `server/.env.example` in the host's dashboard —
+   `.env` is git-ignored and never uploaded.
+2. **Deploy the frontend second**, with root directory `client`, build command
+   `npm install && npm run build`, start command `npm start`.
+   `NEXT_PUBLIC_API_URL` **must be set before the first build** — `NEXT_PUBLIC_*`
+   variables are baked into the JavaScript bundle at build time, not read at
+   runtime. Setting it afterwards requires a rebuild with the cache cleared.
+3. **Go back and set `CLIENT_ORIGIN`** on the API to the frontend's real URL.
+   `server/src/app.js` splits it on commas, so during a transition you can list
+   both: `https://your-frontend.app,http://localhost:3000`.
 
-**The indexes are in place and correct.** I verified them against the live
-database — every text index, the `2dsphere` on `spaces.coordinates` that makes
-`/api/spaces/nearby` possible, `createdAt: -1` on the feeds, the compound
-`(userId, createdAt)` on notifications, and all four unique constraints
-(`users.email`, `profiles.userId`, `collectives.name`, and the compound
-`memberships.(userId, collectiveId)` that stops double-joins). Nothing to add.
+### Two things that are easy to get wrong
 
-### Four honest caveats — none of them blocking at 50 users
+- **It must be a Web Service, not a Static Site.** `client/proxy.ts` is Next.js
+  middleware and four routes are server-rendered on demand. A static host has
+  no server to run either, so auth redirects and the dynamic pages break
+  silently.
+- **Atlas Network Access.** Most free hosting tiers have no fixed outbound IP,
+  so you have to allow `0.0.0.0/0`. The database still requires the username
+  and password — but say so explicitly in your dissertation's limitations
+  section rather than leaving it unexplained.
 
-1. **The real bottleneck is Render, not Mongo.** 512 MB RAM and the 15-minute
-   spin-down will be what your testers notice. The database will be idle.
+### Admin account in production
 
-2. **Search does collection scans.** `searchController.js` uses `$regex` with
+Registration refuses `role: "admin"` on purpose (`authController.js`), so the
+seed script is the only way one exists:
+
+```bash
+cd ~/MyProjects/AZY/server
+MONGODB_URI="<production URI>" SEED_ADMIN_EMAIL="azyplatform@gmail.com" \
+  SEED_ADMIN_PASSWORD="<a new strong password>" npm run seed
+```
+
+**Never run `npm run demo` against production.** It writes five accounts with
+the 6-character password `azy123`, bypassing the 8-character registration
+minimum (NFR-01). Five known accounts with a known weak password on a public
+URL is an open door.
+
+---
+
+# Appendix — Is the free tier enough for 50 users?
+
+**Comfortably, yes**, and Cloudinary does not change that — because MongoDB
+still only stores URLs, never image or video bytes.
+
+| Metric | Atlas M0 limit | Projected at 50 users |
+|---|---|---|
+| Storage | 512 MB | ~5–8 MB |
+| Collections | 500 | 13 |
+| Connections | 500 | ~10 (capped in `config/db.js`) |
+| Throughput | ~100 ops/sec | an order of magnitude below |
+
+You would need somewhere north of 3,000 active users to approach the 512 MB
+ceiling.
+
+**Cloudinary's free tier** gives you 25 credits/month ≈ 25 GB of bandwidth or
+25 GB of storage. The 50MB-per-file cap in `server/src/routes/mediaRoutes.js`
+is what keeps you inside it. If you start running low, lower that cap before
+anything else.
+
+### Three honest caveats for your limitations section
+
+1. **Search does collection scans.** `searchController.js` uses `$regex` with
    `$options: 'i'`, which cannot use the text indexes the models define. Across
-   six collections holding a few hundred documents this is microseconds and
-   genuinely doesn't matter. It would matter at ~50,000 documents. Worth one
-   sentence in your dissertation's "future work" — switching to `$text` search
-   is a small change and the indexes are already there waiting.
-
-3. **A few endpoints return fixed caps rather than pages.** Spaces cap at 100,
-   marketplace at 60, admin lists at 200, notifications at 50. Converse and
-   Canverses *are* properly paginated. At 50 users nothing hits a cap; past a
-   few hundred, spaces and marketplace would need the same pagination treatment
-   Converse already has.
-
-4. **No backups on M0** — Step 15. This is the one that could actually cost you
-   real work. Run `mongodump` before every demo.
-
-### What to do at the 50-user mark
-
-Nothing to the schema. If you outgrow it, the upgrade path is: M0 → M10 ($9/mo,
-dedicated CPU + continuous backups) and Render free → Starter ($7/mo, no
-spin-down). Neither requires a single code change.
+   a few hundred documents this is microseconds. It would matter at ~50,000.
+   The indexes are already in place if you ever switch to `$text`.
+2. **Some endpoints cap rather than paginate.** Spaces cap at 100, marketplace
+   at 60, admin lists at 200, notifications at 50. Converse and Canverses *are*
+   properly paginated. Nothing hits a cap at 50 users.
+3. **No backups on the free tier** — Step 10. This is the one that could cost
+   you real work.
 
 ---
 
 ## Quick reference
 
 ```bash
-# local dev
+# run it
 cd server && npm run dev          # :5000
 cd client && npm run dev          # :3000
 
 # data
-cd server && npm run seed         # admin + Discover articles (safe to re-run)
-cd server && npm run demo         # full demo data — LOCAL ONLY
+cd server && npm run seed         # real admin + Discover articles (safe to re-run)
+cd server && npm run demo         # 5 demo accounts + content — LOCAL ONLY
 
-# checks before pushing
-cd client && npx tsc --noEmit     # types
-cd client && npm run build        # production build
-git status --short                # no node_modules, no .env
+# checks
+cd client && npx tsc --noEmit
+cd client && npm run build
+git status --short
 
-# production backup
-mongodump --uri="<prod URI>" --out=./backup-$(date +%F)
+# backup
+mongodump --uri="<URI>/azy" --out=./backup-$(date +%F)
 ```
 
-### Files you will edit in this guide
+### Where the new code lives
 
-| Step | File |
+| Concern | File |
 |---|---|
-| 7 | `.gitignore` *(create at repo root)* |
-| 8 | `server/package.json`, `client/package.json` |
-| 9 | `server/src/config/db.js` |
-| 10 | `server/src/app.js` |
-| 12 | `server/.env` |
-| 16–18 | Render dashboard (no files) |
+| Cloudinary connection, upload, delete | `server/src/config/cloudinary.js` |
+| The upload library record | `server/src/models/Media.js` |
+| Upload / publish / unpublish logic | `server/src/controllers/mediaController.js` |
+| Routes + the 50MB multer limit | `server/src/routes/mediaRoutes.js` |
+| "Upload media" profile section | `client/app/components/media/MediaStudio.tsx` |
+| Reusable "pick a file" form control | `client/app/components/media/MediaPicker.tsx` |
+| Renders a photo *or* a playable video | `MediaFrame` in `client/app/components/ui/index.tsx` |
+| The map | `client/app/components/map/SpacesMap.tsx` |
+| Theme, grain, motion tokens, Leaflet overrides | `client/app/globals.css` |
