@@ -14,14 +14,18 @@ A secure web platform connecting artists, collectives, creative spaces, and art 
 | Backend | Node.js + Express.js |
 | Database | MongoDB Atlas |
 | Auth | JWT via HttpOnly cookies |
-| Map | Leaflet.js |
-| Deployment | Render |
+| Media | Cloudinary (photos + video) |
+| Map | Leaflet.js + OpenStreetMap / CARTO tiles |
+| Animation | Motion |
 
 ---
 
 ## Features
 
 - **Profiles & Portfolios** — artists build a public creative profile
+- **Media uploads** — upload photos and video to a private library on your
+  profile, then choose what to post. Files live in Cloudinary; MongoDB stores
+  only the URL, so video actually plays in the browser
 - **Collectives** — groups manage members and post events
 - **Creative Spaces** — venues list their spaces on an interactive map
 - **Canverses** — scrollable visual gallery of shared artworks
@@ -35,9 +39,9 @@ A secure web platform connecting artists, collectives, creative spaces, and art 
 ## Getting Started
 
 ### Prerequisites
-- Node.js v18+
-- MongoDB Atlas account
-- Render account (for deployment)
+- Node.js v20+
+- A MongoDB Atlas account (free tier is enough)
+- A Cloudinary account (free tier is enough) — for photo and video uploads
 
 ### Installation
 
@@ -58,11 +62,23 @@ cd ../client && npm install
 Create a `.env` file in `/server`:
 
 ```env
-MONGODB_URI=your_mongodb_atlas_uri
+# The /azy on the end is the DATABASE NAME. Leave it out and the driver
+# silently writes everything to a database called `test`.
+MONGODB_URI=mongodb+srv://USER:PASS@CLUSTER.mongodb.net/azy?retryWrites=true&w=majority
 JWT_SECRET=your_jwt_secret
 CLIENT_ORIGIN=http://localhost:3000
 PORT=5000
+NODE_ENV=development
+
+# Cloudinary dashboard -> Settings -> API Keys
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+CLOUDINARY_FOLDER=azy
 ```
+
+`server/.env.example` is the full annotated template — copy it to `server/.env`
+and fill in the values.
 
 Create a `.env.local` file in `/client`:
 
@@ -87,14 +103,12 @@ Frontend runs on `http://localhost:3000` — backend on `http://localhost:5000`.
 > back to 3001 and every API call is then blocked by CORS. Free the port, or
 > change `CLIENT_ORIGIN` in `server/.env` to match.
 
-> **Correction to README.md:** The README says “Render Static Site”. That will
-> not work. This project uses Next.js middleware in `client/proxy.ts`, and the
-> build output confirms it runs as middleware (`ƒ Proxy (Middleware)`). Several
-> routes are also server-rendered or dynamic, including `/collectives/[id]`,
-> `/marketplace/[id]`, `/portfolio/[userId]`, and `/profile/[userId]`. A
-> static site has no server to run that middleware or dynamic rendering, so auth
-> redirects and those pages would silently break. Use a Render Web Service
-> instead.
+> **If you deploy this later:** it must go on a host that runs a Node server,
+> not a static-file host. `client/proxy.ts` is Next.js middleware, and
+> `/collectives/[id]`, `/marketplace/[id]`, `/portfolio/[userId]` and
+> `/profile/[userId]` are server-rendered on demand. A static host has no
+> server to run either, so the auth redirects and those four pages would break
+> silently. See `execution.md` → Part D.
 
 ### Seed data
 
@@ -122,7 +136,8 @@ account per role, all sharing the password `azy123`:
 Logging in as each one is the clearest way to see the SRS 2.2 rule in action:
 every role sees **the same pages**, and only the available *actions* change.
 
-> **Before deploying:** delete these demo accounts or change their passwords.
+> **Local only.** Never run `npm run demo` against a public deployment —
+> delete these accounts or change their passwords first.
 > `azy123` is deliberately weak for local convenience. Note the registration
 > endpoint still enforces an 8-character minimum (NFR-01) — the demo script
 > writes to the database directly, which is the only reason a shorter password
@@ -133,17 +148,32 @@ every role sees **the same pages**, and only the available *actions* change.
 ## Project Structure
 
 ```
-azy-platform/
-├── client/          # Next.js frontend
-│   └── app/
-│       ├── components/
-│       └── pages/
-└── server/          # Express.js backend
-    ├── controllers/
-    ├── middleware/
-    ├── models/
-    └── routes/
+AZY/
+├── client/                      # Next.js frontend
+│   ├── app/
+│   │   ├── (app)/               # signed-in pages (route group — not in the URL)
+│   │   ├── auth/                # login + register
+│   │   ├── components/
+│   │   │   ├── home/            # public landing page sections
+│   │   │   ├── map/             # Leaflet map (loaded browser-only)
+│   │   │   ├── media/           # upload library + file picker
+│   │   │   ├── shell/           # signed-in nav + sidebar
+│   │   │   └── ui/              # the shared UI kit
+│   │   └── globals.css          # theme tokens, grain, motion, Leaflet overrides
+│   ├── lib/                     # axios instance, typed API client, session hook
+│   ├── types/
+│   └── proxy.ts                 # route guard middleware
+└── server/                      # Express.js backend
+    └── src/
+        ├── config/              # db.js, cloudinary.js
+        ├── controllers/
+        ├── middleware/
+        ├── models/
+        ├── routes/
+        └── utils/
 ```
+
+See **`execution.md`** for what is left to do and how to run it.
 
 ---
 
