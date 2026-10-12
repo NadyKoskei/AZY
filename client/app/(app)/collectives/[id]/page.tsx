@@ -142,7 +142,7 @@ export default function CollectiveDetailPage() {
 
       {/* --- Header card ---------------------------------------------------- */}
       <Card className="mb-5 overflow-hidden">
-        {/* IMAGE PLACEHOLDER: the logo link the admin pasted. */}
+        {/* The collective's logo, from the admin's upload library. */}
         <ImageBox src={collective.logoUrl} alt={collective.name} tint="green"
           className="h-36 w-full md:h-44" label="Collective logo" />
 

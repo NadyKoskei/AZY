@@ -120,7 +120,8 @@ export default function PortfolioPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           {items.map((item) => (
             <Card key={item._id} className="overflow-hidden">
-              {/* IMAGE PLACEHOLDER: mediaUrl is a link the artist pasted. */}
+              {/* The work itself — a photo or a video from the artist's
+                  upload library. */}
               <ImageBox src={item.mediaUrl} alt={item.title} tint="red"
                 className="h-56 w-full md:h-64" label="Artwork" />
 

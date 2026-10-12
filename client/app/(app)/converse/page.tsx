@@ -9,13 +9,15 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { motion } from 'motion/react'
 import { Flag, Heart, MessageCircle, Send, Trash2 } from 'lucide-react'
 import { apiError, converse } from '@/lib/api'
 import {
-  Avatar, Button, Card, EmptyState, ErrorNote, ImageBox, PageHeader,
-  RoleBadge, Spinner, SuccessNote, inputClass, timeAgo,
+  Avatar, Button, Card, EASE_OUT, EmptyState, ErrorNote, MediaFrame, PageHeader,
+  RoleBadge, Skeleton, SuccessNote, inputClass, timeAgo,
 } from '@/app/components/ui'
-import type { ConversePost } from '@/types'
+import MediaPicker from '@/app/components/media/MediaPicker'
+import type { ConversePost, MediaKind } from '@/types'
 
 export default function ConversePage() {
   const [posts, setPosts] = useState<ConversePost[]>([])
@@ -28,6 +30,7 @@ export default function ConversePage() {
   // Composer state
   const [content, setContent] = useState('')
   const [imageUrl, setImageUrl] = useState('')
+  const [mediaType, setMediaType] = useState<MediaKind>('image')
   const [posting, setPosting] = useState(false)
 
   // Load the first page on mount.
@@ -53,7 +56,11 @@ export default function ConversePage() {
     setPosting(true)
     setError(null)
     try {
-      const { post } = await converse.create({ content, imageUrl: imageUrl || undefined })
+      const { post } = await converse.create({
+        content,
+        imageUrl: imageUrl || undefined,
+        mediaType,
+      })
       // Prepend so the new post appears instantly without refetching the feed.
       setPosts((prev) => [post, ...prev])
       setContent('')
@@ -96,14 +103,15 @@ export default function ConversePage() {
             className={`${inputClass} resize-none border-transparent bg-[var(--surface-cream)]`}
           />
 
-          {/* IMAGE PLACEHOLDER: no upload service in this version, so a post
-              attaches an image by URL. Empty = text-only post. */}
-          <input
-            value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
-            placeholder="Optional image link (https://…)"
-            className={`${inputClass} mt-2 text-[12px]`}
-          />
+          {/* Optional photo or video, picked from your own uploads. Leave it
+              empty for a text-only post. */}
+          <div className="mt-3">
+            <MediaPicker
+              label="Attach something (optional)"
+              value={imageUrl}
+              onChange={(url, kind) => { setImageUrl(url); setMediaType(kind) }}
+            />
+          </div>
 
           <div className="mt-2.5 flex items-center justify-between">
             <span className="text-[11px] text-[var(--text-muted)]">{content.length}/800</span>
@@ -115,7 +123,9 @@ export default function ConversePage() {
       </Card>
 
       {loading ? (
-        <Spinner label="Loading the feed" />
+        <div className="space-y-4">
+          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-36" />)}
+        </div>
       ) : posts.length === 0 ? (
         <EmptyState title="Nobody has posted yet" hint="Be the first — say what you are making." />
       ) : (
@@ -226,10 +236,19 @@ function PostCard({
             {post.content}
           </p>
 
-          {/* Only render the image area when a link was actually attached. */}
+          {/* Only render the media area when something was actually attached.
+              MediaFrame picks <img> or <video> from mediaType, which is what
+              makes an attached video playable in the feed. */}
           {post.imageUrl && (
-            <ImageBox src={post.imageUrl} alt="Attached image" tint="cream"
-              className="mt-2.5 max-h-72 w-full rounded-lg" />
+            <div className="mt-3 overflow-hidden rounded-xl border border-line bg-paper-deep">
+              <MediaFrame
+                src={post.imageUrl}
+                kind={post.mediaType === 'video' ? 'video' : 'image'}
+                alt="Attached media"
+                tint="cream"
+                className="max-h-80 w-full"
+              />
+            </div>
           )}
 
           {/* Actions: liking, replying and flagging are open to all roles. */}

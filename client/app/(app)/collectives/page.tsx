@@ -18,6 +18,7 @@ import {
   Badge, Button, Card, EmptyState, ErrorNote, Field, ImageBox, Modal,
   PageHeader, Spinner, inputClass,
 } from '@/app/components/ui'
+import MediaPicker from '@/app/components/media/MediaPicker'
 import type { Collective } from '@/types'
 
 // ownerId arrives populated ({ _id, name }) from the list endpoint, but the type
@@ -84,8 +85,8 @@ export default function CollectivesPage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {collectives.map((c) => (
             <Card key={c._id} as="link" href={`/collectives/${c._id}`} className="overflow-hidden">
-              {/* IMAGE PLACEHOLDER: logoUrl is a link the creator pasted. There
-                  is no upload service in this version, so ImageBox draws a
+              {/* logoUrl is a Cloudinary URL the creator picked from their
+                  upload library. When it is empty, ImageBox draws a
                   tinted tile whenever the link is missing or broken. */}
               <ImageBox src={c.logoUrl} alt={c.name} tint="green"
                 className="h-28 w-full" label="Collective logo" />
@@ -204,11 +205,15 @@ function CollectiveModal({
             placeholder="Nairobi" />
         </Field>
 
-        {/* IMAGE PLACEHOLDER: paste any public image URL. */}
-        <Field label="Logo link" error={errors.logoUrl} hint="Optional. Must start with https://">
-          <input value={form.logoUrl} onChange={set('logoUrl')} className={`${inputClass} text-[12px]`}
-            placeholder="https://…" />
-        </Field>
+        {/* Picked from your own uploads rather than pasted — see
+            components/media/MediaPicker.tsx. */}
+        <MediaPicker
+          label="Logo"
+          accept="image"
+          value={form.logoUrl}
+          onChange={(url) => setForm((f) => ({ ...f, logoUrl: url }))}
+          hint="Optional. Shown on the collective card."
+        />
 
         <Field label="About" error={errors.description}>
           <textarea value={form.description} onChange={set('description')} rows={4} maxLength={800}

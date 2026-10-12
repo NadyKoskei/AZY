@@ -1,38 +1,51 @@
+// app/components/home/ContactSection.tsx
+//
+// NOTE FOR YOU: replace these three placeholder contact details with real ones
+// before you submit — especially the phone number, which is currently zeroes.
+
 'use client'
 
-import { Mail, Phone, Camera } from 'lucide-react'
+import { Camera, Mail, Phone } from 'lucide-react'
+import { Reveal } from '@/app/components/ui'
 
 const CONTACTS = [
-  { icon: <Mail size={16} />, label: 'Email', value: 'hello@azyplatform.com' },
-  { icon: <Phone size={16} />, label: 'Phone / WhatsApp', value: '0700 000 000' },
-  { icon: <Camera size={16} />, label: 'Press Inquiries', value: 'press@azyplatform.com' },
+  { icon: <Mail size={15} />, label: 'Email', value: 'hello@azyplatform.com' },
+  { icon: <Phone size={15} />, label: 'Phone / WhatsApp', value: '0700 000 000' },
+  { icon: <Camera size={15} />, label: 'Press enquiries', value: 'press@azyplatform.com' },
 ]
 
 export default function ContactSection() {
   return (
-    <section className="w-full px-7 py-8 md:px-10">
-      <div className="mb-2.5 text-center text-[11px] md:text-xs font-medium uppercase tracking-[0.1em] text-[var(--azy-red)]">
-        Get in touch
-      </div>
-      <h2 className="font-display mb-1.5 text-center text-2xl md:text-3xl font-semibold text-[var(--text-primary)]">
-        Questions about the platform?
-      </h2>
-      <p className="text-center text-[13px] md:text-base text-[var(--text-secondary)]">
-        Reach out — we&rsquo;re building this for the community, with the community.
-      </p>
+    <section className="mx-auto w-full max-w-5xl px-7 py-16 md:px-10">
+      <Reveal className="mb-8 text-center">
+        <div className="mb-3 flex items-center justify-center gap-2">
+          <span className="h-px w-6 bg-azy-red opacity-50" />
+          <span className="azy-eyebrow text-azy-red">Get in touch</span>
+          <span className="h-px w-6 bg-azy-red opacity-50" />
+        </div>
+        <h2 className="font-display mb-2.5 text-[26px] font-semibold tracking-tight text-ink md:text-4xl">
+          Questions about the platform?
+        </h2>
+        <p className="text-[14.5px] text-ink-muted md:text-base">
+          Reach out — we&rsquo;re building this for the community, with the community.
+        </p>
+      </Reveal>
 
-      <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-2.5">
-        {CONTACTS.map((contact) => (
-          <div
-            key={contact.label}
-            className="flex items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] px-3.5 py-3"
-          >
-            <span className="text-[var(--azy-red)]">{contact.icon}</span>
-            <div>
-              <div className="text-[11px] text-[var(--text-muted)]">{contact.label}</div>
-              <div className="text-xs font-medium text-[var(--text-primary)]">{contact.value}</div>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        {CONTACTS.map((contact, i) => (
+          <Reveal key={contact.label} delay={i * 0.07}>
+            <div className="flex h-full items-center gap-3 rounded-2xl border border-line
+              bg-paper px-4 py-3.5 transition-colors hover:border-line-strong">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl
+                bg-azy-red-soft text-azy-red">
+                {contact.icon}
+              </span>
+              <div className="min-w-0">
+                <div className="text-[11px] text-ink-faint">{contact.label}</div>
+                <div className="truncate text-[12.5px] font-medium text-ink">{contact.value}</div>
+              </div>
             </div>
-          </div>
+          </Reveal>
         ))}
       </div>
     </section>

@@ -11,13 +11,14 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { Plus, Search, SlidersHorizontal } from 'lucide-react'
+import { Plus, Search, SlidersHorizontal, X } from 'lucide-react'
 import { apiError, fieldErrors, marketplace } from '@/lib/api'
 import { useSession } from '@/lib/useSession'
 import {
-  Badge, Button, Card, EmptyState, ErrorNote, Field, ImageBox, Modal,
+  Badge, Button, Card, EmptyState, ErrorNote, Field, ImageBox, MediaFrame, Modal,
   PageHeader, Spinner, formatPrice, inputClass,
 } from '@/app/components/ui'
+import MediaPicker from '@/app/components/media/MediaPicker'
 import { LISTING_CATEGORIES, type Listing } from '@/types'
 
 type Sort = 'newest' | 'price-asc' | 'price-desc'
@@ -130,7 +131,7 @@ export default function MarketplacePage() {
           {listings.map((listing) => (
             <Card key={listing._id} as="link" href={`/marketplace/${listing._id}`}
               className="overflow-hidden">
-              {/* IMAGE PLACEHOLDER: the first URL in imageUrls is the cover. */}
+              {/* The first photo in imageUrls is the cover. */}
               <ImageBox src={listing.imageUrls?.[0]} alt={listing.title} tint="green"
                 className="h-36 w-full" label="Artwork image" />
 
@@ -192,6 +193,9 @@ function ListingModal({
   const [error, setError] = useState<string | null>(null)
 
   // One handler for every text field, keyed by the input's name attribute.
+  // Kept out of `form` because it is an array, not a text field.
+  const [images, setImages] = useState<string[]>([])
+
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }))
 
@@ -206,11 +210,11 @@ function ListingModal({
         description: form.description,
         price: Number(form.price),
         category: form.category,
-        // The textarea takes one URL per line; split and drop the blanks.
-        imageUrls: form.images.split('\n').map((s) => s.trim()).filter(Boolean),
+        imageUrls: images,
       })
       onCreated(listing)
       setForm({ title: '', description: '', price: '', category: 'Painting', images: '' })
+      setImages([])
       onClose()
     } catch (err) {
       setErrors(fieldErrors(err))
@@ -249,13 +253,59 @@ function ListingModal({
           </Field>
         </div>
 
-        {/* IMAGE PLACEHOLDER: up to six image URLs, one per line. */}
-        <Field label="Image links" error={errors.imageUrls}
-          hint="One URL per line, up to 6. The first becomes the cover image.">
-          <textarea value={form.images} onChange={set('images')} rows={3}
-            placeholder={'https://…\nhttps://…'}
-            className={`${inputClass} resize-none text-[12px]`} />
-        </Field>
+        {/* Up to six photos from your uploads. The first is the cover.
+            Replaces the old "one URL per line" textarea. */}
+        <div className="mb-4">
+          <span className="mb-1.5 block text-[13px] font-medium text-ink">
+            Photos
+            <span className="ml-1.5 font-normal text-ink-faint">{images.length}/6</span>
+          </span>
+
+          {images.length > 0 && (
+            <div className="mb-2 grid grid-cols-3 gap-2">
+              {images.map((url, i) => (
+                <div key={url} className="relative aspect-square overflow-hidden
+                  rounded-xl border border-line bg-paper-deep">
+                  <MediaFrame src={url} kind="image" alt="" className="h-full w-full" />
+                  {i === 0 && (
+                    <span className="absolute left-1.5 top-1.5 rounded-md bg-ink/65 px-1.5
+                      py-0.5 text-[8.5px] font-medium text-white backdrop-blur-sm">
+                      Cover
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setImages((prev) => prev.filter((u) => u !== url))}
+                    aria-label="Remove photo"
+                    className="absolute right-1.5 top-1.5 rounded-full bg-ink/65 p-1
+                      text-white backdrop-blur-sm transition-colors hover:bg-ink"
+                  >
+                    <X size={11} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* The picker is single-value, so it is used as an "add one more"
+              control: whatever gets chosen is appended and the field reset. */}
+          {images.length < 6 && (
+            <MediaPicker
+              label=""
+              accept="image"
+              value=""
+              onChange={(url) => {
+                // Guard against adding the same photo twice.
+                if (url) setImages((prev) => (prev.includes(url) ? prev : [...prev, url]))
+              }}
+              hint="The first photo becomes the cover image."
+            />
+          )}
+
+          {errors.imageUrls && (
+            <span className="mt-1 block text-[11px] text-azy-red">{errors.imageUrls}</span>
+          )}
+        </div>
 
         <p className="mb-3 rounded-lg bg-[var(--surface-cream)] px-3 py-2 text-[11px]
           leading-relaxed text-[var(--text-secondary)]">

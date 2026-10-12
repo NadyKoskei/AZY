@@ -25,13 +25,15 @@ import canverseRoutes from './routes/canverseRoutes.js'
 import marketplaceRoutes from './routes/marketplaceRoutes.js'
 import discoverRoutes from './routes/discoverRoutes.js'
 import adminRoutes from './routes/adminRoutes.js'
+import mediaRoutes from './routes/mediaRoutes.js'
 import { search, personalFeed } from './controllers/searchController.js'
 
 const app = express()
 
-// Render terminates TLS at its proxy and forwards the request over HTTP. Without
-// this, Express thinks the connection is insecure and refuses to set the
-// `Secure` auth cookie in production.
+// Tells Express to read the client's real IP from the X-Forwarded-For header
+// when there is one proxy in front of us. Locally there isn't, so this changes
+// nothing — but the rate limiter below counts attempts per IP, and behind any
+// reverse proxy without this it would see one address for everybody.
 app.set('trust proxy', 1)
 
 // --- Middleware stack (Architecture 3, in order) --------------------------
@@ -59,14 +61,24 @@ app.use(cookieParser())
 
 // Brute-force protection on the only public endpoints (NFR-02). 20 attempts per
 // IP per 15 minutes is far above what a real person needs and far below what a
-// password-guessing script needs. `trust proxy` is already set above, so
-// req.ip is the client's real address on Render, not the proxy's.
+// password-guessing script needs.
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { message: 'Too many attempts. Please try again in 15 minutes.' },
+})
+
+// Uploads are the one expensive endpoint: each one holds a file in this
+// process's memory and then costs Cloudinary bandwidth. A separate, looser
+// limit keeps a runaway client from draining either.
+const uploadLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 60, // 60 uploads per hour per IP
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { message: 'Too many uploads. Please wait a few minutes.' },
 })
 
 // --- Routes ---------------------------------------------------------------
@@ -92,6 +104,11 @@ app.use('/api/canverses', verifyToken, canverseRoutes)
 app.use('/api/marketplace', verifyToken, marketplaceRoutes)
 app.use('/api/discover', verifyToken, discoverRoutes)
 app.use('/api/admin', verifyToken, adminRoutes)
+
+// Cloudinary-backed upload library (photos and videos) behind a user's profile.
+// multer parses the multipart body inside these routes — express.json() above
+// deliberately ignores multipart, so the two do not conflict.
+app.use('/api/media', verifyToken, uploadLimiter, mediaRoutes)
 
 // Two single-endpoint features that don't warrant their own route file.
 app.get('/api/search', verifyToken, search) // FR-13

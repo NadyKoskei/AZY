@@ -17,6 +17,8 @@ export async function shareArtwork(req, res) {
   const item = await Canverse.create({
     artistId: req.user.id,
     imageUrl: req.body.imageUrl,
+    mediaType: req.body.mediaType || 'image',
+    publicId: req.body.publicId || '',
     caption: req.body.caption,
   })
 

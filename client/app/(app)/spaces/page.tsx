@@ -21,6 +21,7 @@ import {
   Badge, Button, Card, EmptyState, ErrorNote, Field, ImageBox, Modal,
   PageHeader, Spinner, SuccessNote, inputClass,
 } from '@/app/components/ui'
+import MediaPicker from '@/app/components/media/MediaPicker'
 import { SPACE_TYPES, type Space } from '@/types'
 
 export default function SpacesPage() {
@@ -112,7 +113,7 @@ export default function SpacesPage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {spaces.map((s) => (
             <Card key={s._id} className="overflow-hidden">
-              {/* IMAGE PLACEHOLDER: imageUrl pasted by the space owner. */}
+              {/* The venue photo, from the owner's upload library. */}
               <ImageBox src={s.imageUrl} alt={s.name} tint="green"
                 className="h-32 w-full" label="Space photo" />
 
@@ -310,11 +311,15 @@ function SpaceModal({
             placeholder="hello@space.co.ke" type="email" />
         </Field>
 
-        {/* IMAGE PLACEHOLDER: optional photo URL. */}
-        <Field label="Photo link" error={errors.imageUrl} hint="Optional. Must start with https://">
-          <input value={form.imageUrl} onChange={set('imageUrl')} className={`${inputClass} text-[12px]`}
-            placeholder="https://…" />
-        </Field>
+        {/* Picked from your own uploads rather than pasted — see
+            components/media/MediaPicker.tsx. */}
+        <MediaPicker
+          label="Photo of the space"
+          accept="image"
+          value={form.imageUrl}
+          onChange={(url) => setForm((f) => ({ ...f, imageUrl: url }))}
+          hint="Optional. Shown on the card and in the map popup."
+        />
 
         <Field label="About the space" error={errors.description}>
           <textarea value={form.description} onChange={set('description')} rows={3} maxLength={800}

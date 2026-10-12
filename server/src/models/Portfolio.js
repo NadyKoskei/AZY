@@ -16,11 +16,14 @@ const portfolioSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true, maxlength: 120 },
     description: { type: String, trim: true, maxlength: 800, default: '' },
 
-    // IMAGE PLACEHOLDER: a pasted image URL. Empty renders a placeholder tile.
+    // The Cloudinary URL of the work. Empty renders a placeholder tile.
     mediaUrl: { type: String, trim: true, default: '' },
 
-    // Kept for future video/audio support; only "image" is used this version.
-    mediaType: { type: String, enum: ['image', 'video', 'audio'], default: 'image' },
+    // Decides whether the frontend renders an <img> or a playable <video>.
+    mediaType: { type: String, enum: ['image', 'video'], default: 'image' },
+
+    // Cloudinary's identifier for the underlying file.
+    publicId: { type: String, trim: true, default: '' },
 
     year: { type: Number, min: 1900, max: 2100 },
     medium: { type: String, trim: true, maxlength: 80, default: '' }, // "Oil on canvas"

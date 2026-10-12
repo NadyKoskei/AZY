@@ -9,14 +9,16 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { Heart, Plus, Trash2 } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { Heart, ImageIcon, Plus, Trash2 } from 'lucide-react'
 import { apiError, canverses, fieldErrors } from '@/lib/api'
 import { useSession } from '@/lib/useSession'
 import {
-  Avatar, Button, Card, EmptyState, ErrorNote, Field, ImageBox, Modal,
-  PageHeader, Spinner, inputClass, timeAgo,
+  Avatar, Button, Card, EASE_OUT, EmptyState, ErrorNote, Field, MediaFrame,
+  Modal, PageHeader, PlayOverlay, Skeleton, inputClass, timeAgo,
 } from '@/app/components/ui'
-import type { Canverse } from '@/types'
+import MediaPicker from '@/app/components/media/MediaPicker'
+import type { Canverse, MediaKind } from '@/types'
 
 export default function CanversesPage() {
   // canShareCanverse is true for artists (and admins) — see lib/useSession.ts.
@@ -89,61 +91,111 @@ export default function CanversesPage() {
       <ErrorNote message={error} />
 
       {loading ? (
-        <Spinner label="Hanging the gallery" />
+        <div className="columns-2 gap-4 md:columns-3 [&>*]:mb-4">
+          {[220, 300, 180, 260, 200, 280].map((h, i) => (
+            <Skeleton key={i} className="w-full break-inside-avoid" style={{ height: h }} />
+          ))}
+        </div>
       ) : items.length === 0 ? (
         <EmptyState
+          icon={<ImageIcon size={20} />}
           title="The wall is empty"
           hint={canShareCanverse
-            ? 'Share your first piece and it appears here for everyone.'
+            ? 'Upload a photo or video on your profile, then post it here.'
             : 'Artists have not shared anything yet. Check back soon.'}
         />
       ) : (
         // A masonry-ish responsive grid. columns-* is CSS multi-column, which
         // lets tiles of different heights pack together without JS.
-        <div className="columns-2 gap-3 md:columns-3 [&>*]:mb-3">
-          {items.map((item) => (
-            <Card key={item._id} className="break-inside-avoid overflow-hidden">
-              {/* IMAGE PLACEHOLDER: imageUrl is required by the schema, but if
-                  the link is dead ImageBox still shows a tinted tile. */}
-              <ImageBox src={item.imageUrl} alt={item.caption || 'Artwork'} tint="green"
-                className="min-h-40 w-full" label="Artwork image" />
+        <div className="columns-2 gap-4 md:columns-3 [&>*]:mb-4">
+          <AnimatePresence initial={false}>
+            {items.map((item, i) => {
+              const isVideo = item.mediaType === 'video'
 
-              <div className="p-3">
-                {item.caption && (
-                  <p className="mb-2 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
-                    {item.caption}
-                  </p>
-                )}
+              return (
+                <motion.div
+                  key={item._id}
+                  layout
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  // Stagger capped so a "load more" of 12 tiles does not take
+                  // a visible second to finish arriving.
+                  transition={{ duration: 0.4, delay: Math.min(i % 12, 8) * 0.04, ease: EASE_OUT }}
+                  className="break-inside-avoid"
+                >
+                  <Card interactive className="group overflow-hidden">
+                    <div className="relative overflow-hidden bg-paper-deep">
+                      {/* MediaFrame renders a real <video> when the artist
+                          posted one, so it actually plays. */}
+                      <MediaFrame
+                        src={item.imageUrl}
+                        kind={isVideo ? 'video' : 'image'}
+                        alt={item.caption || 'Artwork'}
+                        tint="green"
+                        label="Artwork"
+                        className={`min-h-44 w-full ${isVideo ? '' : 'transition-transform duration-[600ms] group-hover:scale-[1.03]'}`}
+                      />
+                      {/* Only a hint on the still frame — MediaFrame already
+                          gives the video its own controls. */}
+                      {isVideo && <PlayOverlay />}
+                    </div>
 
-                <div className="flex items-center gap-2">
-                  <Avatar name={item.artistId?.name} size={24} />
-                  <Link href={`/profile/${item.artistId?._id}`}
-                    className="min-w-0 flex-1 truncate text-[12px] font-medium
-                      text-[var(--text-primary)] hover:underline">
-                    {item.artistId?.name}
-                  </Link>
+                    <div className="p-3.5">
+                      {item.caption && (
+                        <p className="mb-2.5 text-[12.5px] leading-relaxed text-ink-muted">
+                          {item.caption}
+                        </p>
+                      )}
 
-                  {/* Liking is open to all roles — engagement, not authorship. */}
-                  <button onClick={() => handleLike(item)}
-                    className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]
-                      transition-colors hover:text-[var(--azy-red)]">
-                    <Heart size={12} fill={item.likedByMe ? 'var(--azy-red)' : 'none'}
-                      className={item.likedByMe ? 'text-[var(--azy-red)]' : ''} />
-                    {item.likeCount || ''}
-                  </button>
+                      <div className="flex items-center gap-2">
+                        <Avatar name={item.artistId?.name} size={24} />
+                        <Link href={`/profile/${item.artistId?._id}`}
+                          className="min-w-0 flex-1 truncate text-[12px] font-medium
+                            text-ink hover:underline">
+                          {item.artistId?.name}
+                        </Link>
 
-                  {item.isMine && (
-                    <button onClick={() => handleDelete(item._id)} aria-label="Remove"
-                      className="text-[var(--text-muted)] transition-colors hover:text-[var(--azy-red)]">
-                      <Trash2 size={11} />
-                    </button>
-                  )}
-                </div>
+                        {/* Liking is open to all roles — engagement, not authorship. */}
+                        <motion.button
+                          onClick={() => handleLike(item)}
+                          whileTap={{ scale: 0.85 }}
+                          aria-label={item.likedByMe ? 'Unlike' : 'Like'}
+                          className="flex items-center gap-1 text-[11px] text-ink-faint
+                            transition-colors hover:text-azy-red"
+                        >
+                          <motion.span
+                            // A one-shot pop on the heart the moment it fills.
+                            // Keyed on the state so it replays on every toggle.
+                            key={String(item.likedByMe)}
+                            initial={item.likedByMe ? { scale: 0.6 } : false}
+                            animate={{ scale: 1 }}
+                            transition={{ duration: 0.3, ease: [0.34, 1.56, 0.64, 1] }}
+                          >
+                            <Heart
+                              size={12}
+                              fill={item.likedByMe ? 'var(--color-azy-red)' : 'none'}
+                              className={item.likedByMe ? 'text-azy-red' : ''}
+                            />
+                          </motion.span>
+                          {item.likeCount || ''}
+                        </motion.button>
 
-                <p className="mt-1.5 text-[10px] text-[var(--text-muted)]">{timeAgo(item.createdAt)}</p>
-              </div>
-            </Card>
-          ))}
+                        {item.isMine && (
+                          <button onClick={() => handleDelete(item._id)} aria-label="Remove"
+                            className="text-ink-faint transition-colors hover:text-azy-red">
+                            <Trash2 size={11} />
+                          </button>
+                        )}
+                      </div>
+
+                      <p className="mt-2 text-[10px] text-ink-faint">{timeAgo(item.createdAt)}</p>
+                    </div>
+                  </Card>
+                </motion.div>
+              )
+            })}
+          </AnimatePresence>
         </div>
       )}
 
@@ -171,6 +223,7 @@ function ShareModal({
   onShared: (item: Canverse) => void
 }) {
   const [imageUrl, setImageUrl] = useState('')
+  const [mediaType, setMediaType] = useState<MediaKind>('image')
   const [caption, setCaption] = useState('')
   const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -182,10 +235,11 @@ function ShareModal({
     setError(null)
     setErrors({})
     try {
-      const { item } = await canverses.share({ imageUrl, caption })
+      const { item } = await canverses.share({ imageUrl, mediaType, caption })
       onShared(item)
       // Reset so reopening the modal starts clean.
       setImageUrl('')
+      setMediaType('image')
       setCaption('')
       onClose()
     } catch (err) {
@@ -203,15 +257,14 @@ function ShareModal({
       <form onSubmit={handleSubmit}>
         <ErrorNote message={error} />
 
-        <Field label="Image link" error={errors.imageUrl}
-          hint="Paste a direct image URL — file uploads are not part of this version.">
-          <input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)}
-            placeholder="https://…" className={inputClass} />
-        </Field>
-
-        {/* Live preview so a broken link is obvious before posting. */}
-        <ImageBox src={imageUrl} alt="Preview" tint="green" label="Image preview"
-          className="mb-3 h-36 w-full rounded-lg" />
+        {/* Picked from your uploads rather than pasted. MediaPicker previews
+            the choice, and can upload a new file without leaving this form. */}
+        <MediaPicker
+          label="The work"
+          value={imageUrl}
+          onChange={(url, kind) => { setImageUrl(url); setMediaType(kind) }}
+          hint="A photo or a video. Videos play right in the gallery."
+        />
 
         <Field label="Caption" error={errors.caption}>
           <textarea value={caption} onChange={(e) => setCaption(e.target.value)}

@@ -98,7 +98,7 @@ export default function ListingDetailPage() {
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         {/* --- Images --- */}
         <div>
-          {/* IMAGE PLACEHOLDER: falls back to a tinted tile when the listing has
+          {/* Falls back to a tinted tile when the listing has
               no images or the link is broken. */}
           <ImageBox src={listing.imageUrls?.[activeImage]} alt={listing.title} tint="green"
             className="h-72 w-full rounded-xl md:h-96" label="Artwork image" />

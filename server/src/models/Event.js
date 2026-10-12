@@ -27,7 +27,8 @@ const eventSchema = new mongoose.Schema(
     date: { type: Date, required: true, index: true },
     location: { type: String, trim: true, maxlength: 200, default: '' },
 
-    // IMAGE PLACEHOLDER: pasted poster URL.
+    // Cloudinary URL of the event poster, chosen from the creator's
+    // upload library. Optional.
     imageUrl: { type: String, trim: true, default: '' },
   },
   { timestamps: true }

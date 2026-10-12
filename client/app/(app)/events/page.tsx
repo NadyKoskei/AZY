@@ -28,6 +28,7 @@ import {
   Badge, Button, Card, EmptyState, ErrorNote, Field, ImageBox, Modal,
   PageHeader, Spinner, SuccessNote, formatEventDate, inputClass,
 } from '@/app/components/ui'
+import MediaPicker from '@/app/components/media/MediaPicker'
 import type { Collective, Event, Space } from '@/types'
 
 type Scope = 'upcoming' | 'past'
@@ -138,7 +139,7 @@ export default function EventsPage() {
         <div className="flex flex-col gap-3">
           {events.map((e) => (
             <Card key={e._id} className="flex flex-col gap-4 p-4 sm:flex-row">
-              {/* IMAGE PLACEHOLDER: optional event poster. */}
+              {/* Optional poster, uploaded via the media library. */}
               <ImageBox src={e.imageUrl} alt={e.title} tint="red"
                 className="h-32 w-full shrink-0 rounded-lg sm:h-24 sm:w-32" label="Poster" />
 
@@ -326,11 +327,15 @@ function EventModal({
             placeholder="e.g. GoDown Arts Centre, Nairobi" />
         </Field>
 
-        {/* IMAGE PLACEHOLDER: optional poster URL. */}
-        <Field label="Poster link" error={errors.imageUrl} hint="Optional. Must start with https://">
-          <input value={form.imageUrl} onChange={set('imageUrl')} className={`${inputClass} text-[12px]`}
-            placeholder="https://…" />
-        </Field>
+        {/* Picked from your own uploads rather than pasted — see
+            components/media/MediaPicker.tsx. */}
+        <MediaPicker
+          label="Event poster"
+          accept="image"
+          value={form.imageUrl}
+          onChange={(url) => setForm((f) => ({ ...f, imageUrl: url }))}
+          hint="Optional."
+        />
 
         <Field label="Details" error={errors.description}>
           <textarea value={form.description} onChange={set('description')} rows={4} maxLength={1200}

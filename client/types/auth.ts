@@ -9,15 +9,22 @@ export type UserRole = "artist" | "collective" | "space" | "enthusiast";
 export interface RoleOption {
   value: UserRole;
   label: string;
-  icon: string; // Tabler icon class, e.g. "ti-brush"
+  /** Name of the lucide-react icon the register page renders for this role. */
+  icon: "Palette" | "Users" | "Building2" | "Heart";
+  /** One line explaining who this role is for, shown under the label. */
+  blurb: string;
 }
 
 // Options rendered as the role-selector cards on the register page.
 export const ROLE_OPTIONS: RoleOption[] = [
-  { value: "artist", label: "Artist", icon: "ti-brush" },
-  { value: "collective", label: "Collective", icon: "ti-users" },
-  { value: "space", label: "Creative space", icon: "ti-building" },
-  { value: "enthusiast", label: "Enthusiast", icon: "ti-heart" },
+  { value: "artist", label: "Artist", icon: "Palette",
+    blurb: "Painters, poets, sculptors, photographers" },
+  { value: "collective", label: "Collective", icon: "Users",
+    blurb: "Art clubs, writing groups, movements" },
+  { value: "space", label: "Creative space", icon: "Building2",
+    blurb: "Galleries, studios, rehearsal rooms" },
+  { value: "enthusiast", label: "Enthusiast", icon: "Heart",
+    blurb: "Fans, collectors and supporters" },
 ];
 
 // Shape of the payload sent to POST /api/auth/register (see System Architecture, 3.2)

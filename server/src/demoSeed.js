@@ -47,7 +47,9 @@ const PASSWORD = process.env.DEMO_PASSWORD || 'azy123'
 // picsum.photos serves a random-but-stable image per `seed` value, needs no API
 // key, and costs nothing. It stands in for the file-upload service this version
 // of AZY does not have (out of scope per SRS 6.2) — the app stores an image URL
-// that the user pastes, so any public URL works.
+// public sample URLs, so the demo has real pictures without needing
+// anything uploaded first. Real uploads go through Cloudinary — see
+// src/models/Media.js.
 //
 // If you are offline, these simply fail to load and the UI falls back to its
 // tinted placeholder tile (see ImageBox in app/components/ui/index.tsx), so
@@ -449,9 +451,9 @@ async function demoSeed() {
     console.log(`[demo]   ${a.role.padEnd(10)} ${a.email}  /  ${PASSWORD}`)
   }
   console.log('[demo] ------------------------------------------------------')
-  console.log('[demo] Images show as placeholder tiles because no upload')
-  console.log('[demo] service exists yet — paste image URLs in any form to')
-  console.log('[demo] see real pictures.')
+  console.log('[demo] Demo content uses public sample images. To add your own')
+  console.log('[demo] photos or video, log in and use Upload media on your')
+  console.log('[demo] profile — files go to Cloudinary, MongoDB stores the URL.')
   console.log('[demo] ------------------------------------------------------\n')
 
   await mongoose.disconnect()

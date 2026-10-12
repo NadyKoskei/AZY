@@ -24,6 +24,23 @@ export default function errorHandler(err, req, res, next) { // eslint-disable-li
     return res.status(400).json({ message: 'Please check the highlighted fields.', errors })
   }
 
+  // multer (file uploads). Its errors arrive as MulterError with a `code`,
+  // and the default message ("File too large") is not something to show a user
+  // without context about what the actual limit is.
+  if (err.name === 'MulterError') {
+    const messages = {
+      LIMIT_FILE_SIZE: 'That file is larger than the 50MB limit.',
+      LIMIT_FILE_COUNT: 'Upload one file at a time.',
+      LIMIT_UNEXPECTED_FILE: 'Unexpected file field.',
+    }
+    return res.status(400).json({ message: messages[err.code] || 'That file could not be uploaded.' })
+  }
+
+  // Thrown by multer's fileFilter for a disallowed MIME type.
+  if (err.message === 'Only photos and videos can be uploaded.') {
+    return res.status(400).json({ message: err.message })
+  }
+
   // MongoDB duplicate-key error — in this app that means a taken email (FR-01).
   if (err.code === 11000) {
     const field = Object.keys(err.keyPattern || { field: 1 })[0]

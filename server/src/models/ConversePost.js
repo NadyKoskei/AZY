@@ -22,8 +22,10 @@ const conversePostSchema = new mongoose.Schema(
     authorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     content: { type: String, required: true, trim: true, maxlength: 800 },
 
-    // IMAGE PLACEHOLDER: optional pasted image URL attached to a post.
+    // Optional Cloudinary URL attached to a post. Named imageUrl for
+    // historical reasons; mediaType below says what it actually is.
     imageUrl: { type: String, trim: true, default: '' },
+    mediaType: { type: String, enum: ['image', 'video'], default: 'image' },
 
     // Storing WHO liked (not just a count) is what makes the heart render
     // filled for the current user, and prevents double-liking.

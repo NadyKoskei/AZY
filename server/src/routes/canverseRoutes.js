@@ -18,7 +18,8 @@ router.post(
   '/',
   checkRole('artist'),
   [
-    body('imageUrl').trim().isURL().withMessage('An image URL is required.'),
+    body('imageUrl').trim().isURL().withMessage('An image or video URL is required.'),
+    body('mediaType').optional().isIn(['image', 'video']),
     body('caption').optional().trim().isLength({ max: 400 }).escape(),
     validate,
   ],

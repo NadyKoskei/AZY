@@ -21,7 +21,9 @@ export default async function connectDB() {
     // Give up reasonably fast if Atlas is unreachable (wrong IP whitelist is
     // the usual cause) instead of hanging for the 30s default.
     serverSelectionTimeoutMS: 10_000,
-    maxPoolSize: 10, // M0 allows 500 connections cluster-wide; 10 is ample for ~50 users
+    // Mongoose defaults to 100 sockets. Atlas' free tier allows 500 across the
+    // whole cluster, and 10 is ample for this app's traffic.
+    maxPoolSize: 10,
   });
 
   console.log(`[db] connected to MongoDB (${mongoose.connection.name})`);

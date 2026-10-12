@@ -10,9 +10,18 @@ const canverseSchema = new mongoose.Schema(
   {
     artistId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
 
-    // IMAGE PLACEHOLDER: the artwork image URL. Required here because a
-    // Canverse *is* the image — a caption alone would be a Converse post.
+    // The Cloudinary URL of the artwork. Required, because a Canverse *is*
+    // the media — a caption on its own would just be a Converse post.
+    // Named imageUrl for historical reasons; it holds a video URL too.
     imageUrl: { type: String, required: true, trim: true },
+
+    // Tells the frontend whether to render an <img> or a <video>. Videos are
+    // uploaded through the profile media library (see models/Media.js).
+    mediaType: { type: String, enum: ['image', 'video'], default: 'image' },
+
+    // Cloudinary's identifier for the underlying file, kept so the asset can
+    // be traced back to the uploader's library.
+    publicId: { type: String, trim: true, default: '' },
 
     caption: { type: String, trim: true, maxlength: 400, default: '' },
 

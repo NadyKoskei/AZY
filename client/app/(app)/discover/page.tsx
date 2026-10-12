@@ -15,6 +15,7 @@ import {
   Badge, Button, Card, EmptyState, ErrorNote, Field, ImageBox, Modal,
   PageHeader, Spinner, inputClass,
 } from '@/app/components/ui'
+import MediaPicker from '@/app/components/media/MediaPicker'
 import { DISCOVER_CATEGORIES, type DiscoverEntry } from '@/types'
 
 export default function DiscoverPage() {
@@ -84,7 +85,7 @@ export default function DiscoverPage() {
             })}
           </p>
 
-          {/* IMAGE PLACEHOLDER: hero image, optional. */}
+          {/* Optional hero image, uploaded via the media library. */}
           <ImageBox src={reading.imageUrl} alt={reading.title} tint="red"
             className="mt-4 h-52 w-full rounded-xl md:h-72" label="Article image" />
 
@@ -248,11 +249,15 @@ function ArticleModal({
           </select>
         </Field>
 
-        {/* IMAGE PLACEHOLDER: optional hero image URL. */}
-        <Field label="Hero image link" error={errors.imageUrl} hint="Optional.">
-          <input value={form.imageUrl} onChange={set('imageUrl')} className={`${inputClass} text-[12px]`}
-            placeholder="https://…" />
-        </Field>
+        {/* Picked from your own uploads rather than pasted — see
+            components/media/MediaPicker.tsx. */}
+        <MediaPicker
+          label="Hero image"
+          accept="image"
+          value={form.imageUrl}
+          onChange={(url) => setForm((f) => ({ ...f, imageUrl: url }))}
+          hint="Optional. Shown at the top of the article card."
+        />
 
         <Field label="Article" error={errors.body} hint="Plain text. Blank lines become paragraphs.">
           <textarea value={form.body} onChange={set('body')} rows={7} maxLength={8000}

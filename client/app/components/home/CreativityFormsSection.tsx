@@ -1,23 +1,29 @@
 'use client'
 
+import { BookOpen, Mic, Palette } from 'lucide-react'
+import { Reveal } from '@/app/components/ui'
+
 const DISCIPLINES = [
   {
-    icon: 'palette',
-    iconStyle: 'bg-[var(--surface-red-tint)] text-[var(--azy-red)]',
+    // lucide components, not Tabler CSS classes: the Tabler icon font was
+    // never loaded in app/layout.tsx, so `<i class="ti ti-palette">` showed
+    // nothing at all.
+    icon: <Palette size={17} />,
+    iconStyle: 'bg-azy-red-soft text-azy-red',
     name: 'Visual arts',
     types: ['Painting', 'Sculpture', 'Photography', 'Illustration', 'Mixed media', 'Craft'],
     desc: 'Artists who express through sight — creating work you can see, touch, and hang on a wall or stand before in a gallery.',
   },
   {
-    icon: 'microphone',
-    iconStyle: 'bg-[#F1EFE8] text-[var(--text-primary)]',
+    icon: <Mic size={17} />,
+    iconStyle: 'bg-paper-deep text-ink',
     name: 'Performative arts',
     types: ['Music', 'Dance', 'Theatre', 'Spoken word', 'Stand-up'],
     desc: 'Artists who create through presence — using their body, voice, and movement to tell stories and stir emotion in real time.',
   },
   {
-    icon: 'book',
-    iconStyle: 'bg-[#FBF3DC] text-[#8B6510]',
+    icon: <BookOpen size={17} />,
+    iconStyle: 'bg-azy-ochre-soft text-azy-ochre',
     name: 'Literary arts',
     types: ['Poetry', 'Fiction', 'Creative writing', 'Blogging', 'Screenwriting'],
     desc: 'Artists who wield words — crafting narratives, verses, and stories that live on the page or echo from a stage.',
@@ -26,48 +32,56 @@ const DISCIPLINES = [
 
 export default function CreativityFormsSection() {
   return (
-    <section className="w-full px-7 py-11 md:px-10">
-      <div className="mb-2.5 text-center text-[11px] md:text-xs font-medium uppercase tracking-[0.1em] text-[var(--azy-red)]">
-        What we celebrate
-      </div>
-      <h2 className="font-display mb-2.5 text-center text-2xl md:text-3xl font-semibold text-[var(--text-primary)]">
-        Creativity in all its forms.
-      </h2>
-      <p className="mx-auto mb-7 max-w-lg text-center text-sm md:text-base leading-relaxed text-[var(--text-secondary)]">
-        From paint on canvas to words on a page, from a stage to a studio — AZY Platform
-        is home to every kind of creative expression.
-      </p>
+    <section className="mx-auto w-full max-w-5xl px-7 py-16 md:px-10">
+      <Reveal className="mb-10 text-center">
+        <div className="mb-3 flex items-center justify-center gap-2">
+          <span className="h-px w-6 bg-azy-red opacity-50" />
+          <span className="azy-eyebrow text-azy-red">What we celebrate</span>
+          <span className="h-px w-6 bg-azy-red opacity-50" />
+        </div>
+        <h2 className="font-display mb-3 text-[26px] font-semibold tracking-tight text-ink md:text-4xl">
+          Creativity in all its forms.
+        </h2>
+        <p className="mx-auto max-w-lg text-[14.5px] leading-relaxed text-ink-muted md:text-base">
+          From paint on canvas to words on a page, from a stage to a studio — AZY Platform
+          is home to every kind of creative expression.
+        </p>
+      </Reveal>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        {DISCIPLINES.map((d) => (
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {DISCIPLINES.map((d, i) => (
+          <Reveal key={d.name} delay={i * 0.08}>
           <div
-            key={d.name}
-            className="flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] p-5 hover:border-[var(--azy-red)] transition-colors"
+            className="flex h-full flex-col gap-3.5 rounded-2xl border border-line bg-paper p-6
+              transition-all duration-200 hover:-translate-y-1 hover:border-line-strong
+              hover:shadow-[var(--shadow-lift)]"
           >
             <div className="flex items-center gap-2.5">
-              <div className={`flex h-9 w-9 items-center justify-center rounded-lg text-[17px] ${d.iconStyle}`}>
-                <i className={`ti ti-${d.icon}`} aria-hidden="true" />
+              <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${d.iconStyle}`}>
+                {d.icon}
               </div>
-              <div className="text-sm font-medium text-[var(--text-primary)]">{d.name}</div>
+              <div className="text-sm font-medium text-ink">{d.name}</div>
             </div>
 
             <div className="flex flex-wrap gap-1.5">
               {d.types.map((type) => (
                 <span
                   key={type}
-                  className="rounded-full bg-[#F4F0EA] px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)]"
+                  className="rounded-full bg-paper-deep px-2 py-0.5 text-[10px] text-ink-muted"
                 >
                   {type}
                 </span>
               ))}
             </div>
 
-            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{d.desc}</p>
+            <p className="text-[12.5px] leading-relaxed text-ink-muted">{d.desc}</p>
 
-            <div className="flex min-h-[90px] items-center justify-center rounded-xl border border-[var(--border-faint)] bg-[var(--surface-cream)] p-3">
+            <div className="azy-grain mt-auto flex min-h-[100px] items-center justify-center
+              rounded-xl border border-line-faint bg-paper-warm p-3">
               <DisciplineIllustration name={d.name} />
             </div>
           </div>
+          </Reveal>
         ))}
       </div>
     </section>

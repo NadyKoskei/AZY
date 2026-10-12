@@ -22,7 +22,8 @@ if (!process.env.JWT_SECRET) {
 }
 
 // Connect FIRST, listen SECOND. If Atlas is unreachable the process exits
-// instead of accepting requests it cannot serve.
+// instead of accepting requests it cannot serve. The usual cause of a failure
+// here is your current IP not being on the Atlas Network Access list.
 try {
   await connectDB()
   app.listen(PORT, () => {
@@ -35,7 +36,8 @@ try {
 }
 
 // A rejected promise nobody caught would otherwise leave the process running in
-// a broken state. Crash loudly so Render restarts it.
+// a broken but silent state. Crash loudly instead, so `npm run dev` restarts
+// and you actually see what went wrong.
 process.on('unhandledRejection', (reason) => {
   console.error('[server] unhandled rejection:', reason)
   process.exit(1)

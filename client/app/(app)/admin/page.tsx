@@ -303,7 +303,7 @@ export default function AdminPage() {
                   </div>
 
                   <div className="flex flex-col gap-3 sm:flex-row">
-                    {/* IMAGE PLACEHOLDER: only artwork reports carry an image. */}
+                    {/* Only artwork reports carry an image. */}
                     {item.image && (
                       <ImageBox src={item.image} alt="Reported artwork" tint="red"
                         className="h-24 w-full shrink-0 rounded-lg sm:w-32" label="Artwork" />

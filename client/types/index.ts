@@ -4,6 +4,46 @@
 
 export type UserRole = 'artist' | 'collective' | 'space' | 'enthusiast' | 'admin'
 
+// --- Media (Cloudinary) ----------------------------------------------------
+// Mirrors server/src/models/Media.js. A photo or video the user has uploaded
+// to their own library. Uploading and posting are two separate steps: media
+// is private until it is published to one of the destinations below.
+
+export type MediaKind = 'image' | 'video'
+
+// Where a piece of media can be posted. Matches the `target` enum on the
+// server's placement sub-schema.
+export type MediaTarget = 'canverse' | 'portfolio' | 'converse'
+
+export interface MediaPlacement {
+  target: MediaTarget
+  targetId: string
+}
+
+export interface MediaAsset {
+  _id: string
+  url: string
+  resourceType: MediaKind
+  format: string
+  bytes: number
+  width: number
+  height: number
+  duration: number   // seconds; 0 for images
+  title: string
+  caption: string
+  postedTo: MediaPlacement[]
+  isPosted: boolean
+  createdAt: string
+}
+
+// Labels for the "post it to…" picker, kept beside the type so the two can
+// never drift apart.
+export const MEDIA_TARGET_LABELS: Record<MediaTarget, string> = {
+  canverse: 'Canverses',
+  portfolio: 'My portfolio',
+  converse: 'Converse',
+}
+
 // Every response that references a user populates just these fields.
 export interface UserRef {
   _id: string
@@ -34,7 +74,8 @@ export interface PortfolioItem {
   title: string
   description: string
   mediaUrl: string
-  mediaType: 'image' | 'video' | 'audio'
+  mediaType: MediaKind
+  publicId?: string
   year?: number
   medium: string
   createdAt: string
@@ -117,6 +158,7 @@ export interface ConversePost {
   authorId: UserRef
   content: string
   imageUrl: string
+  mediaType?: MediaKind
   replies: Reply[]
   createdAt: string
   likeCount: number
@@ -129,6 +171,7 @@ export interface Canverse {
   _id: string
   artistId: UserRef
   imageUrl: string
+  mediaType?: MediaKind
   caption: string
   createdAt: string
   likeCount: number

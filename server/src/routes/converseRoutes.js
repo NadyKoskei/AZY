@@ -24,6 +24,7 @@ router.post(
   [
     body('content').trim().notEmpty().withMessage('Write something first.').isLength({ max: 800 }).escape(),
     body('imageUrl').optional({ values: 'falsy' }).trim().isURL(),
+    body('mediaType').optional().isIn(['image', 'video']),
     validate,
   ],
   createPost

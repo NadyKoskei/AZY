@@ -1,49 +1,289 @@
+/* ===========================================================================
+   app/globals.css — the single source of truth for how AZY looks.
+   
+   Tailwind v4 is configured HERE, in CSS, not in a JS config file. The
+   `@theme` block below is what generates utilities: writing
+   `--color-azy-red` creates `bg-azy-red`, `text-azy-red`, `border-azy-red`
+   and so on automatically.
+   
+   (There used to be a tailwind.config.ts. Tailwind v4 ignores it unless you
+   point at it with `@config`, which is why none of its colours ever worked and
+   every component had to fall back to `text-[var(--azy-red)]`. It is gone.)
+   =========================================================================== */
+
 @import "tailwindcss";
 
+@theme {
+  /* --- Brand ------------------------------------------------------------
+     Red is the voice: calls to action, the accent in the wordmark, "now".
+     Green is the second voice: confirmation, place, growth, the map.
+     Clay and ochre are supporting earth tones that keep the palette feeling
+     Kenyan and hand-made rather than default-SaaS. */
+  --color-azy-red:         #C8332A;
+  --color-azy-red-dark:    #A8281F;
+  --color-azy-red-soft:    #F5E1DE;
+  --color-azy-green:       #1A6B3A;
+  --color-azy-green-dark:  #12502B;
+  --color-azy-green-soft:  #DFF0E4;
+  --color-azy-ochre:       #B5822B;
+  --color-azy-ochre-soft:  #FBF3DC;
+  --color-azy-clay:        #8C4A32;
+
+  /* --- Ink (text + near-blacks) ---------------------------------------- */
+  --color-ink:        #1A1816;
+  --color-ink-muted:  #5A5754;
+  --color-ink-faint:  #918C87;
+
+  /* --- Paper (surfaces) -------------------------------------------------
+     Not pure white. A warm off-white reads as paper and sits better next to
+     the red and green than #FFF does. */
+  --color-paper:        #FFFDFB;
+  --color-paper-warm:   #FBF7F1;
+  --color-paper-deep:   #F4EEE5;
+  --color-canvas:       #1A1816;
+
+  /* --- Lines ------------------------------------------------------------ */
+  --color-line:        rgba(26, 24, 22, 0.10);
+  --color-line-faint:  rgba(26, 24, 22, 0.06);
+  --color-line-strong: rgba(26, 24, 22, 0.22);
+
+  /* --- Type -------------------------------------------------------------
+     Playfair for display, DM Sans for everything else. The variables are set
+     by next/font in app/layout.tsx. */
+  --font-sans:    var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-playfair), ui-serif, Georgia, serif;
+
+  /* --- Elevation --------------------------------------------------------
+     Warm-tinted shadows. A neutral grey shadow on a cream surface looks
+     dirty; tinting it towards the ink colour keeps it looking like a shadow. */
+  --shadow-soft:  0 1px 2px rgba(26,24,22,.04), 0 2px 8px rgba(26,24,22,.04);
+  --shadow-lift:  0 2px 4px rgba(26,24,22,.05), 0 8px 24px rgba(26,24,22,.07);
+  --shadow-float: 0 4px 12px rgba(26,24,22,.07), 0 16px 48px rgba(26,24,22,.11);
+
+  /* --- Motion -----------------------------------------------------------
+     Two easings, used everywhere, so nothing in the app moves in a way the
+     rest of it doesn't. `out` decelerates (things arriving); `spring` has a
+     slight overshoot (things responding to a click). */
+  --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ===========================================================================
+   Legacy aliases.
+   
+   Most components were written against `var(--azy-red)` / `var(--text-primary)`
+   and so on. Rather than touch every file at once, those names are kept
+   pointing at the new tokens — so old and new code render identically and you
+   can migrate a page at a time. New code should use the Tailwind utilities
+   (`text-azy-red`, `bg-paper-warm`) instead.
+   =========================================================================== */
 :root {
-  /* Brand colours */
-  --azy-red:          #C8332A;
-  --azy-red-dark:     #A8281F;
-  --azy-green:        #1A6B3A;
-  --azy-green-light:  #DFF0E4;
-  --azy-black:        #1A1816;
-  --azy-cream:        #FDFBF8;
+  --azy-red:          var(--color-azy-red);
+  --azy-red-dark:     var(--color-azy-red-dark);
+  --azy-green:        var(--color-azy-green);
+  --azy-green-light:  var(--color-azy-green-soft);
+  --azy-black:        var(--color-ink);
+  --azy-cream:        var(--color-paper-warm);
 
-  /* Text */
-  --text-primary:     #1A1816;
-  --text-secondary:   #5A5754;
-  --text-muted:       #9A9591;
+  --text-primary:     var(--color-ink);
+  --text-secondary:   var(--color-ink-muted);
+  --text-muted:       var(--color-ink-faint);
 
-  /* Surfaces */
-  --surface-base:       #FFFFFF;
-  --surface-cream:      #FDFBF8;
-  --surface-red-tint:   #F5E1DE;
-  --surface-green-tint: #DFF0E4;
+  --surface-base:       var(--color-paper);
+  --surface-cream:      var(--color-paper-warm);
+  --surface-red-tint:   var(--color-azy-red-soft);
+  --surface-green-tint: var(--color-azy-green-soft);
 
-  /* Borders */
-  --border-subtle: rgba(26, 24, 22, 0.1);
-  --border-faint:  rgba(26, 24, 22, 0.08);
+  --border-subtle: var(--color-line);
+  --border-faint:  var(--color-line-faint);
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
 }
 
 body {
-  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  color: var(--text-primary);
-  background-color: var(--surface-base);
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+  /* Stops the page width jumping by a scrollbar's worth when a modal opens. */
+  scrollbar-gutter: stable;
 }
 
-/* Playfair Display — used via .font-display class */
-.font-display {
-  font-family: var(--font-playfair), ui-serif, Georgia, serif;
+.font-display { font-family: var(--font-display); }
+
+/* ---------------------------------------------------------------------------
+   Focus rings.
+   
+   :focus-visible, not :focus — so the ring appears for keyboard users and not
+   on every mouse click. Removing outlines entirely is the single most common
+   accessibility mistake in a design refresh, so this replaces the default with
+   something better rather than deleting it.
+   --------------------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--color-azy-green);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
+/* ---------------------------------------------------------------------------
+   Paper grain.
+   
+   An inline SVG feTurbulence — a noise texture generated by the browser, so
+   it costs no network request and scales to any screen. At 3% opacity it is
+   not consciously visible; it just stops large flat areas looking like dead
+   pixels. This is most of why the app reads as "printed" rather than "default
+   Tailwind". Add `azy-grain` to any section.
+   --------------------------------------------------------------------------- */
+.azy-grain { position: relative; isolation: isolate; }
+.azy-grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------------------------
+   Hand-drawn underline — used under the emphasised word in big headings.
+   A real brush stroke rather than a straight CSS border.
+   --------------------------------------------------------------------------- */
+.azy-underline {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M2 9 C 40 3, 70 11, 110 6 S 170 4, 198 8' stroke='%23C8332A' stroke-width='3.5' fill='none' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% .5em;
+  padding-bottom: .12em;
+}
+
+/* ---------------------------------------------------------------------------
+   Eyebrow — the small letterspaced caps label above every section heading.
+   Used so often it earns a class instead of six repeated utilities.
+   --------------------------------------------------------------------------- */
+.azy-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------------------
+   Scrollbar. Thin and warm, so it belongs to the page instead of the OS.
+   --------------------------------------------------------------------------- */
+* { scrollbar-width: thin; scrollbar-color: rgba(26,24,22,.2) transparent; }
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: rgba(26,24,22,.17);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover { background: rgba(26,24,22,.3); background-clip: content-box; }
+
+/* ---------------------------------------------------------------------------
+   Keyframes used by components that don't justify pulling in Motion.
+   --------------------------------------------------------------------------- */
+@keyframes azy-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+.azy-rise { animation: azy-rise .45s var(--ease-out) both; }
+
+/* The sweeping highlight on skeleton placeholders while content loads. */
+@keyframes azy-shimmer {
+  from { background-position: -180% 0; }
+  to   { background-position: 180% 0; }
+}
+.azy-skeleton {
+  background: linear-gradient(90deg,
+    var(--color-paper-deep) 25%,
+    var(--color-paper-warm) 50%,
+    var(--color-paper-deep) 75%);
+  background-size: 180% 100%;
+  animation: azy-shimmer 1.4s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------------------
+   Reduced motion.
+   
+   A real accessibility requirement, not a nicety: for users with vestibular
+   disorders, large moving UI causes nausea. Everything animated in this app
+   also works with the animation removed, so this turns them all off at once.
+   Motion's own components read the same OS setting via useReducedMotion().
+   --------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* ===========================================================================
+   Leaflet overrides — see app/components/map/SpacesMap.tsx.
+   
+   Leaflet's stock chrome (chunky +/- buttons, blue links, square popups) is
+   what makes every OpenStreetMap map look like the same 2011 widget. These
+   rules restyle it to read like a modern map app and to match AZY.
+   =========================================================================== */
+
+/* The grey behind the tiles while they load. Leaflet's default is #ddd, which
+   flashes noticeably against a cream page. */
+.leaflet-container { background: var(--color-paper-deep); font-family: var(--font-sans); }
+
+/* Default zoom buttons are replaced by our own control, so hide them. */
+.leaflet-control-zoom { display: none !important; }
+
+/* Attribution: required by the OpenStreetMap licence, so it must stay — but it
+   can be quiet rather than a bright blue bar. */
+.leaflet-control-attribution {
+  background: rgba(255,253,251,.82) !important;
+  backdrop-filter: blur(6px);
+  font-size: 10px !important;
+  color: var(--color-ink-faint) !important;
+  padding: 2px 7px !important;
+  border-radius: 6px 0 0 0;
+}
+.leaflet-control-attribution a { color: var(--color-ink-muted) !important; text-decoration: none; }
+
+/* Popups restyled as floating info cards. */
+.leaflet-popup-content-wrapper {
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-float) !important;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+}
+.leaflet-popup-content { margin: 0 !important; width: 236px !important; }
+.leaflet-popup-tip { box-shadow: var(--shadow-soft); }
+.leaflet-popup-close-button {
+  width: 26px !important; height: 26px !important;
+  top: 6px !important; right: 6px !important;
+  display: flex !important; align-items: center; justify-content: center;
+  border-radius: 999px;
+  background: rgba(255,255,255,.9) !important;
+  color: var(--color-ink-muted) !important;
+  font-size: 17px !important;
+  backdrop-filter: blur(4px);
+}
+.leaflet-popup-close-button:hover { background: #fff !important; color: var(--color-ink) !important; }
+
+/* The "you are here" dot, pulsing the way a maps app does. */
+@keyframes azy-locate-pulse {
+  0%   { transform: scale(1);   opacity: .45; }
+  70%  { transform: scale(2.6); opacity: 0;   }
+  100% { transform: scale(2.6); opacity: 0;   }
+}
+.azy-locate-pulse { animation: azy-locate-pulse 2.2s var(--ease-out) infinite; }
+
+/* Markers lift slightly on hover, which makes a dense map feel responsive. */
+.azy-pin { transition: transform .18s var(--ease-spring); transform-origin: 50% 100%; }
+.azy-pin:hover { transform: scale(1.18); }

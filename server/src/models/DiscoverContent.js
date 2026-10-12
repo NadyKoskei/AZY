@@ -19,7 +19,7 @@ const discoverSchema = new mongoose.Schema(
 
     body: { type: String, required: true, trim: true, maxlength: 8000 },
 
-    // IMAGE PLACEHOLDER: pasted hero image URL for the article card.
+    // Cloudinary URL of the hero image shown on the article card.
     imageUrl: { type: String, trim: true, default: '' },
 
     // Which admin wrote it — shown as a byline and useful for accountability.

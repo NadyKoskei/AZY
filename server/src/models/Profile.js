@@ -20,9 +20,9 @@ const profileSchema = new mongoose.Schema(
     location: { type: String, trim: true, maxlength: 120, default: '' }, // e.g. "Kilimani, Nairobi"
     discipline: { type: String, trim: true, maxlength: 80, default: '' }, // e.g. "Painter", "Photographer"
 
-    // IMAGE PLACEHOLDER: no file-upload service is in scope this version, so
-    // this holds a URL the user pastes in (Imgur, Cloudinary, Drive...). The
-    // frontend falls back to a coloured initial-letter tile when it's empty.
+    // Cloudinary URL of the avatar, set by picking an image from the user's
+    // own upload library. The frontend falls back to a coloured initial-letter
+    // tile while it is empty.
     profileImage: { type: String, trim: true, default: '' },
 
     // Free-form links. A sub-object keeps it simple to render and validate,
