@@ -141,13 +141,16 @@ Cloud-hosted MongoDB. All relationships use ObjectId references between document
 | Layer | Mechanism | Detail |
 |-------|-----------|--------|
 | Frontend | HttpOnly cookie | JWT inaccessible to JavaScript — prevents XSS token theft |
-| Frontend | `middleware.ts` | Reads JWT and redirects before page renders |
-| Transport | HTTPS | All traffic encrypted via TLS — enforced on Render |
+| Frontend | `proxy.ts` | Reads JWT and redirects before page renders (named `middleware.ts` before Next.js 16) |
+| Transport | HTTPS | Required in production; `utils/token.js` switches the cookie to `Secure` + `SameSite=None` only when `NODE_ENV=production` |
 | Backend | `verifyToken()` | Rejects missing, expired, or tampered tokens |
 | Backend | `checkRole()` | RBAC — checks role against endpoint requirement |
 | Backend | `express-validator` | Sanitises all inputs — prevents injection attacks |
 | Backend | `bcryptjs` | Hashes passwords before storage; plaintext never saved |
-| Database | IP whitelist | Atlas only accepts connections from the Render backend IP |
+| Backend | `express-rate-limit` | 20 auth attempts per IP per 15 min; 60 uploads per IP per hour |
+| Backend | `multer` fileFilter | Rejects anything that is not `image/*` or `video/*`, and caps files at 50MB |
+| Media | Server-side upload | Cloudinary credentials live only on the server; the browser posts the file to Express, which forwards it. No signed upload keys reach the client |
+| Database | IP whitelist | Atlas Network Access list. Locally this is the developer's own IP |
 | Database | Encryption at rest | Atlas encrypts all stored data with AES-256 by default |
 
 ---
@@ -159,7 +162,8 @@ Cloud-hosted MongoDB. All relationships use ObjectId references between document
 | Next.js (React) | Frontend | App framework with file-based routing |
 | Tailwind CSS | Frontend | Utility CSS — red/green/black/white theme |
 | Axios | Frontend | HTTP client with cookie support |
-| Leaflet.js | Frontend | Interactive map for space discovery |
+| Leaflet.js | Frontend | Interactive map for space discovery (CARTO / Esri tiles, no API key) |
+| Motion | Frontend | Transitions, layout animations and scroll reveals |
 | Node.js | Backend | Server-side JavaScript runtime |
 | Express.js | Backend | REST API routing and middleware |
 | Mongoose | Backend | MongoDB ODM — schemas and queries |
@@ -167,17 +171,53 @@ Cloud-hosted MongoDB. All relationships use ObjectId references between document
 | jsonwebtoken | Backend | JWT generation and verification |
 | express-validator | Backend | Input validation and sanitisation |
 | dotenv | Backend | Environment variable management |
+| multer | Backend | Parses the uploaded file out of a multipart request |
+| cloudinary | Backend | Stores and serves photos and video over a CDN |
 | MongoDB Atlas | Database | Cloud-hosted document database |
-| Render | Deployment | Hosts both frontend (static) and backend (Node.js service) |
+| Cloudinary | Media store | Holds the binary files; MongoDB holds only their URLs |
 
 ---
 
-## 7. Deployment
+## 7. Media storage
 
-Both frontend and backend deploy on Render. Secrets (JWT secret, MongoDB URI, CORS origin) are stored in Render environment variables — never committed to the repo.
+MongoDB documents are capped at 16MB and are the wrong place for binary media —
+a single phone video would exhaust the whole Atlas free tier. So the two are
+split:
 
-| Service | Render Type | Notes |
-|---------|-------------|-------|
-| Next.js Frontend | Static Site | Built with `npm run build`; served from Render CDN |
-| Node.js Backend | Web Service | Auto-deploys on `git push` via Render CI/CD |
+| Stored where | What |
+|---|---|
+| Cloudinary | the actual photo or video file |
+| MongoDB (`media` collection) | the URL, Cloudinary's `public_id`, dimensions, duration, size, and where it has been posted |
+
+That split is also what makes video **playable**: Cloudinary serves it from a
+CDN with HTTP range requests, which is what an HTML `<video>` element needs in
+order to seek and stream. A URL stored in MongoDB and rendered in an `<img>`
+would show nothing.
+
+**Uploading and publishing are two separate steps.** A file uploaded on a
+user's profile is private to them. Only when they choose a destination does a
+`Canverse`, `Portfolio` or `ConversePost` document get created carrying the
+same URL. The `postedTo` array on the media document records where, so a file
+cannot be deleted out from under a live post.
+
+Role rules are re-checked per destination inside `mediaController.publish()`,
+so publishing through the media library cannot become a way around the
+`checkRole()` gate on the dedicated routes (SRS 2.2).
+
+---
+
+## 8. Running and deployment
+
+The project runs **locally**: the API on `http://localhost:5000` and the
+Next.js frontend on `http://localhost:3000`. All secrets live in `server/.env`
+and `client/.env.local`, both git-ignored. `server/.env.example` is the
+committed template.
+
+If deployed, the frontend must go on a host that **runs a Node server**, not a
+static-file host: `client/proxy.ts` is Next.js middleware and four routes are
+server-rendered on demand (`/collectives/[id]`, `/marketplace/[id]`,
+`/portfolio/[userId]`, `/profile/[userId]`). A static host has no server to run
+either, so the auth redirects and those pages would break silently.
+
+See `execution.md` → Part D for the full deployment checklist.
 | MongoDB Atlas | External | Backend connects via `MONGODB_URI` environment variable |
