@@ -30,6 +30,9 @@ const eventSchema = new mongoose.Schema(
     // Cloudinary URL of the event poster, chosen from the creator's
     // upload library. Optional.
     imageUrl: { type: String, trim: true, default: '' },
+
+    // Optional URL where people can get tickets for this event.
+    ticketUrl: { type: String, trim: true, default: '' },
   },
   { timestamps: true }
 )

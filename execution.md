@@ -59,7 +59,7 @@ Open <http://localhost:3000>.
 > then fails CORS with a confusing browser error. Either free port 3000, or
 > change `CLIENT_ORIGIN` to match.
 
-## Step 3 — Log in and click through every section
+## Step 3 — Log in and click through every section [NADYDONE]
 
 All demo passwords are `azy123`.
 
@@ -74,7 +74,7 @@ All demo passwords are `azy123`.
 Your real admin is `azyplatform@gmail.com` / `IN@creative22`.
 **Change that password the first time you log in.**
 
-## Step 4 — Test the new upload flow  ← the thing to check first
+## Step 4 — Test the new upload flow  ← the thing to check first  [NADYDONE]
 
 This is the headline change, so verify it before anything else.
 

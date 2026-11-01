@@ -138,7 +138,7 @@ export async function publishMedia(req, res) {
   if (String(media.ownerId) !== req.user.id) throw httpError(403, 'Not your media.')
 
   const { target } = req.body
-  const isArtist = req.user.role === 'artist' || req.user.role === 'admin'
+  // All account types may post uploaded media to any destination (no role gate).
 
   // Same media, same destination, twice — almost always a double-click.
   if (media.postedTo.some((p) => p.target === target)) {
@@ -149,9 +149,7 @@ export async function publishMedia(req, res) {
   let link
 
   if (target === 'canverse') {
-    // FR-16: only Artists may post to the shared gallery.
-    if (!isArtist) throw httpError(403, 'Only artist accounts can post to Canverses.')
-
+    // FR-16: any account may post to the shared gallery feed.
     created = await Canverse.create({
       artistId: req.user.id,
       imageUrl: media.url,
@@ -161,9 +159,7 @@ export async function publishMedia(req, res) {
     })
     link = `/canverses`
   } else if (target === 'portfolio') {
-    // FR-05: a portfolio belongs to an Artist.
-    if (!isArtist) throw httpError(403, 'Only artist accounts have a portfolio.')
-
+    // FR-05: a portfolio belongs to the signed-in account.
     created = await Portfolio.create({
       userId: req.user.id,
       title: req.body.title?.trim() || media.title || 'Untitled',

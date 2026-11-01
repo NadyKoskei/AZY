@@ -189,11 +189,17 @@ export default function EventsPage() {
 
                 {/* Only the creator (or an admin) sees this — the API also
                     re-checks ownership before deleting. */}
-                {e.isMine && (
-                  <Button variant="danger" onClick={() => handleDelete(e._id)} className="mt-3">
-                    <Trash2 size={12} /> Delete
-                  </Button>
-                )}
+                  {e.ticketUrl && (
+                    <a href={e.ticketUrl} target="_blank" rel="noreferrer"
+                      className="mt-2 inline-block rounded-lg bg-azy-red px-3 py-1.5 text-[11.5px] font-medium text-white">
+                      Get Tickets
+                    </a>
+                  )}
+                  {e.isMine && (
+                    <Button variant="danger" onClick={() => handleDelete(e._id)} className="mt-3">
+                      <Trash2 size={12} /> Delete
+                    </Button>
+                  )}
               </div>
             </Card>
           ))}
@@ -230,12 +236,7 @@ function EventModal({
 }) {
   // The dropdown lists everything the user owns, tagged with its type, so one
   // control covers both cases instead of a type radio plus two dropdowns.
-  const options = [
-    ...collectives.map((c) => ({ value: `collective:${c._id}`, label: `${c.name} (collective)` })),
-    ...spaces.map((s) => ({ value: `space:${s._id}`, label: `${s.name} (space)` })),
-  ]
-
-  const empty = { entity: '', title: '', date: '', location: '', description: '', imageUrl: '' }
+  const empty = { title: '', date: '', location: '', description: '', imageUrl: '', ticketUrl: '' }
   const [form, setForm] = useState(empty)
   const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -251,21 +252,13 @@ function EventModal({
     setError(null)
     setErrors({})
     try {
-      // Split "collective:abc123" back into the two fields the API expects.
-      const [creatorType, entityId] = form.entity.split(':')
-
       await eventsApi.create({
-        creatorType,
-        // Send only the id field matching creatorType — the validator requires
-        // whichever one the type names, and ignores the other.
-        ...(creatorType === 'collective' ? { collectiveId: entityId } : { spaceId: entityId }),
         title: form.title,
-        // <input type="datetime-local"> gives "2026-03-01T18:30" with no zone.
-        // Converting through Date gives the ISO-8601 string the API validates.
         date: new Date(form.date).toISOString(),
         location: form.location,
         description: form.description,
         imageUrl: form.imageUrl,
+        ticketUrl: form.ticketUrl,
       })
 
       onCreated()
@@ -279,9 +272,7 @@ function EventModal({
     }
   }
 
-  // Nothing to post for yet — say so plainly and link to the fix, rather than
-  // showing a form that cannot be submitted.
-  if (options.length === 0) {
+  if (!collectives.length && !spaces.length) {
     return (
       <Modal open={open} onClose={onClose} title="Post an event">
         <p className="mb-4 text-[13px] leading-relaxed text-[var(--text-secondary)]">
@@ -304,14 +295,6 @@ function EventModal({
     <Modal open={open} onClose={onClose} title="Post an event">
       <form onSubmit={handleSubmit}>
         <ErrorNote message={error} />
-
-        <Field label="Posting as" error={errors.collectiveId || errors.spaceId}
-          hint="Followers of this collective/space get notified (FR-10).">
-          <select value={form.entity} onChange={set('entity')} className={inputClass}>
-            <option value="">Choose one…</option>
-            {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-        </Field>
 
         <Field label="Event title" error={errors.title}>
           <input value={form.title} onChange={set('title')} className={inputClass}
@@ -343,8 +326,14 @@ function EventModal({
             placeholder="What's happening, who should come, entry details…" />
         </Field>
 
+        <Field label="Ticket link" error={errors.ticketUrl}
+          hint="Recommended: add a link where people can get tickets.">
+          <input value={form.ticketUrl} onChange={set('ticketUrl')} className={inputClass}
+            placeholder="https://…" />
+        </Field>
+
         <Button type="submit" variant="accent" loading={saving}
-          disabled={!form.entity || !form.title.trim() || !form.date} className="w-full">
+          disabled={!form.title.trim() || !form.date} className="w-full">
           Publish event
         </Button>
       </form>

@@ -407,12 +407,8 @@ function PublishDialog({
   // Destinations the current role is allowed to post to (SRS 2.2). The server
   // enforces this too — hiding an option is convenience, not security.
   const targets: { value: MediaTarget; label: string; hint: string }[] = [
-    ...(isArtist
-      ? [
-          { value: 'canverse' as const, label: 'Canverses', hint: 'The shared gallery feed' },
-          { value: 'portfolio' as const, label: 'My portfolio', hint: 'Your body of work' },
-        ]
-      : []),
+    { value: 'canverse' as const, label: 'Canverses', hint: 'The shared gallery feed' },
+    { value: 'portfolio' as const, label: 'My portfolio', hint: 'Your body of work' },
     { value: 'converse' as const, label: 'Converse', hint: 'The conversation feed' },
   ]
 

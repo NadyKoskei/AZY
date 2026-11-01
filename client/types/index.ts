@@ -134,6 +134,7 @@ export interface Event {
   date: string
   location: string
   imageUrl: string
+  ticketUrl?: string
   isMine?: boolean
 }
 
