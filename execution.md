@@ -3,9 +3,11 @@
 Everything below is **outstanding**. Steps you have already completed have been
 removed from this file rather than left ticked off.
 
-The project now runs **entirely on your machine**. The Render deployment is
-gone and no code refers to it any more. Deployment is covered at the end, as
-guidance for when you choose to do it — not as a prerequisite.
+The backend is deployed on Render at
+`https://azy-b6qn.onrender.com`; the frontend can run locally or be deployed
+separately. The local frontend environment is configured to call the Render
+API. To run both services locally, set `AZY_API_URL` to
+`http://localhost:5000`.
 
 **Stack:** MongoDB Atlas · Express · React (Next.js 16) · Node 24
 **Media:** Cloudinary (photos + video) — MongoDB only ever stores the URL.
@@ -220,39 +222,41 @@ for i in $(seq 1 21); do curl -s -o /dev/null -w "%{http_code} " -X POST \
 
 ---
 
-# Part D — Deploying later (guidance only — not needed to submit)
+# Part D — Deploying the frontend
 
-Nothing in the codebase depends on this. Do it only if you want a public URL.
+The API is already deployed on Render. Deploy the frontend as a Node.js
+Web Service, then allow its origin in the Render API's `CLIENT_ORIGIN`.
 
 ### What has to change
 
 | Setting | Local (now) | Deployed |
 |---|---|---|
 | `NODE_ENV` | `development` | `production` |
-| `CLIENT_ORIGIN` | `http://localhost:3000` | your frontend's URL, **no trailing slash** |
-| `PORT` | `5000` | whatever the host assigns |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:5000` | your API's URL, **no trailing slash** |
-| `JWT_SECRET` | the local one | a **newly generated** one |
+| `CLIENT_ORIGIN` (Render API setting) | `http://localhost:3000` for local frontend testing | your frontend's URL, **no trailing slash** |
+| `PORT` (Render API setting) | `5000` locally | managed by Render |
+| `AZY_API_URL` (frontend setting) | `https://azy-b6qn.onrender.com` | `https://azy-b6qn.onrender.com` |
+| `JWT_SECRET` (Render API setting) | not used by local frontend | a **strong, unique production secret** |
 
-`NODE_ENV=production` is load-bearing. `server/src/utils/token.js` only switches
-the auth cookie to `Secure` + `SameSite=None` in production, and that is what
-lets the cookie survive the hop between two different domains. Get it wrong and
-login appears to work but every request afterwards is a 401.
+`NODE_ENV=production` is load-bearing. The backend sets the auth cookie as
+`Secure` in production. The browser now sees API requests at the frontend's
+own `/api` path, and Next.js forwards them to Render, so the cookie belongs to
+the frontend origin and the route guard can read it.
 
-### The order to do it in
+### Deployment steps
 
-1. **Deploy the API first.** Its root directory is `server`, build command
-   `npm install`, start command `npm start`, health check `/api/health`.
-   Set every variable from `server/.env.example` in the host's dashboard —
-   `.env` is git-ignored and never uploaded.
-2. **Deploy the frontend second**, with root directory `client`, build command
+1. In the Render API's environment settings, ensure `NODE_ENV=production`,
+   `JWT_SECRET` is a newly generated secret, and `CLIENT_ORIGIN` includes the
+   frontend origin. Keep `PORT` managed by Render. The API health check is
+   `https://azy-b6qn.onrender.com/api/health`.
+2. **Deploy the frontend** with root directory `client`, build command
    `npm install && npm run build`, start command `npm start`.
-   `NEXT_PUBLIC_API_URL` **must be set before the first build** — `NEXT_PUBLIC_*`
-   variables are baked into the JavaScript bundle at build time, not read at
-   runtime. Setting it afterwards requires a rebuild with the cache cleared.
-3. **Go back and set `CLIENT_ORIGIN`** on the API to the frontend's real URL.
-   `server/src/app.js` splits it on commas, so during a transition you can list
-   both: `https://your-frontend.app,http://localhost:3000`.
+   Set `AZY_API_URL=https://azy-b6qn.onrender.com` before the build. Next.js
+   uses it in the server rewrite from `/api/*` to the backend; changing it
+   requires a new build/deploy.
+3. Set the Render API's `CLIENT_ORIGIN` to the deployed frontend's exact
+   origin. `server/src/app.js` splits it on commas, so you can also allow
+   `http://localhost:3000` for local frontend testing:
+   `https://your-frontend.app,http://localhost:3000`.
 
 ### Two things that are easy to get wrong
 

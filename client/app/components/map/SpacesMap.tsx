@@ -10,15 +10,14 @@
 // with next/dynamic and `ssr: false`, which skips server rendering for this
 // component only. That is why the map lives here rather than inline.
 //
-// WHY IT LOOKS LIKE A MODERN MAP APP AND NOT LIKE PLAIN OPENSTREETMAP:
-//   · the tiles are CARTO's Voyager style, not raw OSM — same free data, but
-//     a muted palette with clear road hierarchy instead of OSM's loud default
+// WHY IT LOOKS LIKE A MODERN MAP APP:
+//   · the base layers use Esri's public street and satellite tile services
 //   · Leaflet's stock zoom buttons are hidden in globals.css and replaced with
 //     the floating control below
 //   · pins are teardrop SVGs with a category glyph, not the default blue PNG
 //   · "my location" is a pulsing blue dot with an accuracy ring
 //   · moving the view is an animated flyTo, never a jump
-// All of it is still free and needs no API key.
+// Neither base layer requires an API key. Keep their attribution visible.
 
 'use client'
 
@@ -36,23 +35,24 @@ import type { Space } from '@/types'
 /* ===========================================================================
    Base layers
    
-   Both are free and keyless. Attribution is a licence condition for both, so
+   The public Esri tile services need no API key. Attribution is required, so
    the strings below must not be removed.
    =========================================================================== */
 export const BASE_LAYERS = {
   map: {
     label: 'Map',
-    // CARTO Voyager — OpenStreetMap data, redrawn in a restrained palette.
-    // This single swap is most of why the map stops looking like a 2011 widget.
-    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    // Esri World Street Map — no CARTO key-required watermark.
+    // ArcGIS tile paths use {z}/{y}/{x}, unlike the usual {z}/{x}/{y}.
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
     attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      'Sources: <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, and the GIS User Community',
     maxZoom: 20,
   },
   satellite: {
     label: 'Satellite',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics',
+    attribution:
+      'Source: <a href="https://www.esri.com/">Esri</a>, Vantor, Earthstar Geographics, and the GIS User Community',
     maxZoom: 19,
   },
 } as const
@@ -416,7 +416,7 @@ export default function SpacesMap({
             // tapping it will do.
             backgroundImage: layer === 'map'
               ? "url('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/11/1035/1215')"
-              : "url('https://a.basemaps.cartocdn.com/rastertiles/voyager/11/1215/1035.png')",
+              : "url('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/11/1035/1215')",
           }}
         />
         <span className="absolute inset-x-0 bottom-0 bg-ink/65 py-0.5 text-center

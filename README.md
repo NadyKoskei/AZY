@@ -15,7 +15,7 @@ A secure web platform connecting artists, collectives, creative spaces, and art 
 | Database | MongoDB Atlas |
 | Auth | JWT via HttpOnly cookies |
 | Media | Cloudinary (photos + video) |
-| Map | Leaflet.js + OpenStreetMap / CARTO tiles |
+| Map | Leaflet.js + Esri World Street Map / World Imagery tiles |
 | Animation | Motion |
 
 ---
@@ -83,8 +83,14 @@ and fill in the values.
 Create a `.env.local` file in `/client`:
 
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:5000
+AZY_API_URL=https://azy-b6qn.onrender.com
 ```
+
+The browser calls the frontend's `/api` path, and Next.js rewrites those
+requests to this backend. For local backend development, change the value to
+`http://localhost:5000`. Set `AZY_API_URL` in the frontend host's environment
+before building. This is server-side configuration; do not use a
+`NEXT_PUBLIC_` prefix.
 
 ### Run Locally
 
@@ -96,14 +102,17 @@ npm run dev
 npm run dev
 ```
 
-Frontend runs on `http://localhost:3000` — backend on `http://localhost:5000`.
+Frontend runs on `http://localhost:3000`. The local environment file connects
+it through Next.js to the deployed API at `https://azy-b6qn.onrender.com`; use
+`http://localhost:5000` instead when running the backend locally.
 
 > The frontend **must** run on port 3000, because that is the origin listed in
-> the backend's `CLIENT_ORIGIN`. If port 3000 is busy Next.js silently falls
-> back to 3001 and every API call is then blocked by CORS. Free the port, or
-> change `CLIENT_ORIGIN` in `server/.env` to match.
+> the backend's `CLIENT_ORIGIN` when testing from localhost. If port 3000 is
+> busy Next.js silently falls back to 3001 and API calls are blocked by CORS.
+> Free the port, or add the new origin to `CLIENT_ORIGIN` in the Render
+> dashboard.
 
-> **If you deploy this later:** it must go on a host that runs a Node server,
+> **When you deploy the frontend:** it must go on a host that runs a Node server,
 > not a static-file host. `client/proxy.ts` is Next.js middleware, and
 > `/collectives/[id]`, `/marketplace/[id]`, `/portfolio/[userId]` and
 > `/profile/[userId]` are server-rendered on demand. A static host has no
