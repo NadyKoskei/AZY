@@ -267,7 +267,7 @@ export function RoleBadge({ role }: { role?: UserRole }) {
  */
 export function MediaFrame({
   src, kind = 'image', alt = '', className = '', tint = 'red', label, rounded = '',
-  autoPlayMuted = false,
+  autoPlayMuted = false, fit = 'cover',
 }: {
   src?: string | null
   kind?: MediaKind
@@ -276,6 +276,7 @@ export function MediaFrame({
   tint?: 'red' | 'green' | 'cream'
   label?: string
   rounded?: string
+  fit?: 'cover' | 'contain'
   /** Silent looping preview, for grid thumbnails. Never with sound. */
   autoPlayMuted?: boolean
 }) {
@@ -317,7 +318,7 @@ export function MediaFrame({
         // frame. "auto" would download entire videos nobody chose to watch.
         preload="metadata"
         onError={() => setFailed(true)}
-        className={`bg-ink object-cover ${rounded} ${className}`}
+        className={`bg-ink ${fit === 'contain' ? 'object-contain' : 'object-cover'} ${rounded} ${className}`}
       />
     )
   }
@@ -332,7 +333,7 @@ export function MediaFrame({
       alt={alt}
       loading="lazy"
       onError={() => setFailed(true)}
-      className={`object-cover ${rounded} ${className}`}
+      className={`${fit === 'contain' ? 'object-contain' : 'object-cover'} ${rounded} ${className}`}
     />
   )
 }

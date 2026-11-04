@@ -1,6 +1,6 @@
 'use client'
 
-import { Palette, MessageCircle, Tag, CalendarDays, Map } from 'lucide-react'
+import { Palette, MessageCircle, Tag, CalendarDays, Map, Users } from 'lucide-react'
 import { Reveal } from '@/app/components/ui'
 
 const PILLARS = [
@@ -38,6 +38,13 @@ const PILLARS = [
     name: 'Creative Map',
     tags: ['Galleries', 'Studios', 'Geolocation'],
     desc: 'An interactive map of creative spaces across Kenya — find a gallery, studio or venue near you.',
+  },
+  {
+    icon: <Users size={17} />,
+    iconStyle: 'bg-[#FCE8F3] text-[#993556]',
+    name: 'Collectives',
+    tags: ['Communities', 'Membership', 'Collaboration'],
+    desc: 'Find your creative community, join a collective, and collaborate with artists who share your interests.',
   },
 ]
 

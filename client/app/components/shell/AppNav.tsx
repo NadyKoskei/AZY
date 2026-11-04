@@ -5,6 +5,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
@@ -65,8 +66,15 @@ export default function AppNav({ onOpenSidebar }: { onOpenSidebar: () => void })
       </button>
 
       <Link href="/dashboard"
-        className="font-display text-lg font-semibold tracking-tight text-ink">
-        A<span className="text-azy-red">Z</span>Y
+        className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight text-ink">
+        <Image
+          src="/images/logowhite.png"
+          alt=""
+          width={32}
+          height={33}
+          className="h-7 w-7 rounded-md object-cover"
+        />
+        AZY
       </Link>
 
       {/* FR-13 — one box searches artists, collectives, spaces, events,

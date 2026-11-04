@@ -240,13 +240,14 @@ function PostCard({
               MediaFrame picks <img> or <video> from mediaType, which is what
               makes an attached video playable in the feed. */}
           {post.imageUrl && (
-            <div className="mt-3 overflow-hidden rounded-xl border border-line bg-paper-deep">
+            <div className="mx-auto mt-3 w-fit max-w-full overflow-hidden rounded-xl border border-line bg-paper-deep">
               <MediaFrame
                 src={post.imageUrl}
                 kind={post.mediaType === 'video' ? 'video' : 'image'}
                 alt="Attached media"
                 tint="cream"
-                className="max-h-80 w-full"
+                fit="contain"
+                className="block h-auto max-h-[min(70vh,32rem)] w-auto max-w-full object-contain"
               />
             </div>
           )}

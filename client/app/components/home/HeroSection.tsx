@@ -1,14 +1,13 @@
 // app/components/home/HeroSection.tsx
 // The first screen a visitor sees.
 //
-// The artistic weight here is carried by drawn SVG rather than photography —
-// a soft colour wash behind the headline, a hand-drawn underline under the
-// emphasised word, and the grain overlay from globals.css. Nothing is a
-// bitmap, so it scales to any screen and costs no download.
+// The community illustration sits against a clean white background that
+// matches its image canvas.
 
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight } from 'lucide-react'
 import { EASE_OUT } from '@/app/components/ui'
@@ -36,21 +35,10 @@ export default function HeroSection() {
   }
 
   return (
-    <section className="azy-grain relative w-full overflow-hidden px-7 pb-16 pt-14 md:px-10 md:pt-20">
-      {/* --- Background wash ----------------------------------------------
-          Two blurred brand-coloured blobs. At this opacity they read as
-          paper that has been painted on, not as a gradient. aria-hidden
-          because they carry no meaning. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full
-          bg-azy-red opacity-[0.07] blur-3xl" />
-        <div className="absolute -right-20 top-32 h-80 w-80 rounded-full
-          bg-azy-green opacity-[0.06] blur-3xl" />
-        <div className="absolute bottom-0 left-1/3 h-64 w-64 rounded-full
-          bg-azy-ochre opacity-[0.05] blur-3xl" />
-      </div>
-
-      <div className="mx-auto max-w-2xl text-center lg:max-w-4xl">
+    <section className="relative w-full overflow-hidden bg-white px-7 pb-16 pt-14 md:px-10 md:pt-20">
+      <div className="mx-auto w-full max-w-6xl">
+        <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
+        <div className="text-center lg:text-left">
         <motion.div custom={0} variants={rise} initial="hidden" animate="show">
           <span className="inline-flex items-center gap-2 rounded-full border border-line
             bg-paper/70 px-3.5 py-1.5 backdrop-blur-sm">
@@ -70,18 +58,18 @@ export default function HeroSection() {
         <motion.h1
           custom={1} variants={rise} initial="hidden" animate="show"
           className="font-display mb-5 mt-6 text-center text-[34px] font-semibold
-            leading-[1.08] tracking-tight text-ink md:text-6xl lg:text-[68px]"
+            leading-[1.08] tracking-tight text-ink md:text-6xl lg:text-left lg:text-[68px]"
         >
           Where creatives{' '}
           {/* The brush underline is a background SVG, so it sits behind the
               text and follows it across a line break. */}
-          <em className="azy-underline font-semibold italic text-azy-red">find</em>{' '}
+          <em className="font-semibold italic text-azy-red">find</em>{' '}
           each other.
         </motion.h1>
 
         <motion.p
           custom={2} variants={rise} initial="hidden" animate="show"
-          className="mx-auto mb-3 max-w-lg text-[15px] leading-relaxed text-ink-muted md:text-base"
+          className="mx-auto mb-3 max-w-lg text-[15px] leading-relaxed text-ink-muted md:text-base lg:mx-0"
         >
           Showcase your portfolio, upload photos and video, list artworks for sale,
           discover creative spaces near you, and join the conversation — all in one
@@ -98,7 +86,7 @@ export default function HeroSection() {
 
         <motion.div
           custom={4} variants={rise} initial="hidden" animate="show"
-          className="mb-12 flex flex-col items-center justify-center gap-2.5 sm:flex-row"
+          className="mb-8 flex flex-col items-center justify-center gap-2.5 sm:flex-row lg:justify-start"
         >
           <Link
             href="/auth/register"
@@ -124,6 +112,22 @@ export default function HeroSection() {
             Log in
           </Link>
         </motion.div>
+        </div>
+
+        <motion.div
+          custom={5} variants={rise} initial="hidden" animate="show"
+          className="mx-auto w-full max-w-[440px] lg:max-w-none"
+        >
+          <Image
+            src="/images/azyheroimg.png"
+            alt="Creative people connecting and sharing their work"
+            width={440}
+            height={358}
+            priority
+            className="h-auto w-full object-contain"
+          />
+        </motion.div>
+        </div>
 
         {/* --- Stats ---------------------------------------------------------
             NOTE FOR YOU: these are illustrative figures for the landing page,
@@ -131,8 +135,8 @@ export default function HeroSection() {
             numbers before you submit, or reword the section so it does not
             read as a measurement. */}
         <motion.div
-          custom={5} variants={rise} initial="hidden" animate="show"
-          className="flex flex-wrap justify-center gap-x-8 gap-y-5 border-t border-line-faint pt-8"
+          custom={6} variants={rise} initial="hidden" animate="show"
+          className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-5 border-t border-line-faint pt-8 lg:justify-between"
         >
           {STATS.map((stat) => (
             <div key={stat.label} className="min-w-[88px] flex-1 sm:flex-none">

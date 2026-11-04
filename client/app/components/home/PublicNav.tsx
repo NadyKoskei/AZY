@@ -8,6 +8,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 
@@ -41,8 +42,15 @@ export default function PublicNav() {
           ? 'border-b border-line bg-paper/80 backdrop-blur-xl'
           : 'border-b border-transparent bg-transparent'}`}
     >
-      <Link href="/" className="font-display text-xl font-semibold tracking-tight text-ink">
-        A<span className="text-azy-red">Z</span>Y
+      <Link href="/" className="flex items-center gap-2 font-display text-xl font-semibold tracking-tight text-ink">
+        <Image
+          src="/images/logowhite.png"
+          alt=""
+          width={34}
+          height={35}
+          className="h-8 w-8 rounded-md object-cover"
+        />
+        AZY
       </Link>
 
       {/* The section links are hidden on a phone: these pages all require a
