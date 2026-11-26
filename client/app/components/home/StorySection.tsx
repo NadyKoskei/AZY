@@ -28,9 +28,8 @@ export default function StorySection() {
         </span>
 
         <p className="mx-auto -mt-2 max-w-xl text-[15px] leading-[1.75] text-ink-muted md:text-[17px]">
-          AZY Platform was built by two Kenyan creatives who got tired of watching
-          talent go unseen — painters, poets, sculptors and musicians scattered
-          across the same city, with no single place to find each other.
+          AZY Platform is the solo work of Koskei Nady, created to help Kenyan
+          creatives find each other and make their talent seen.
         </p>
       </Reveal>
     </section>

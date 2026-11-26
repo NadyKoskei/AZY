@@ -89,7 +89,10 @@ AZY_API_URL=https://azy-b6qn.onrender.com
 The browser calls the frontend's `/api` path, and Next.js rewrites those
 requests to this backend. For local backend development, change the value to
 `http://localhost:5000`. Set `AZY_API_URL` in the frontend host's environment
-before building. This is server-side configuration; do not use a
+before building. The deployed frontend is `https://azy-client.onrender.com`;
+set the Render API's `CLIENT_ORIGIN` to
+`https://azy-client.onrender.com,http://localhost:3000` to allow production
+and local browser access. This is server-side configuration; do not use a
 `NEXT_PUBLIC_` prefix.
 
 ### Run Locally
@@ -188,5 +191,5 @@ See **`execution.md`** for what is left to do and how to run it.
 
 ## Authors
 
-**Koskei Nady Cherotich** • 
+**Koske Nadi**
 Nairobi, 2026

@@ -224,15 +224,20 @@ for i in $(seq 1 21); do curl -s -o /dev/null -w "%{http_code} " -X POST \
 
 # Part D — Deploying the frontend
 
-The API is already deployed on Render. Deploy the frontend as a Node.js
-Web Service, then allow its origin in the Render API's `CLIENT_ORIGIN`.
+The API and frontend are deployed on Render:
+
+- Frontend: `https://azy-client.onrender.com`
+- API: `https://azy-b6qn.onrender.com`
+
+The frontend is a Node.js Web Service and uses a Next.js rewrite to proxy API
+requests. Keep the frontend origin in the Render API's `CLIENT_ORIGIN`.
 
 ### What has to change
 
 | Setting | Local (now) | Deployed |
 |---|---|---|
 | `NODE_ENV` | `development` | `production` |
-| `CLIENT_ORIGIN` (Render API setting) | `http://localhost:3000` for local frontend testing | your frontend's URL, **no trailing slash** |
+| `CLIENT_ORIGIN` (Render API setting) | `http://localhost:3000` for local frontend testing | `https://azy-client.onrender.com,http://localhost:3000` |
 | `PORT` (Render API setting) | `5000` locally | managed by Render |
 | `AZY_API_URL` (frontend setting) | `https://azy-b6qn.onrender.com` | `https://azy-b6qn.onrender.com` |
 | `JWT_SECRET` (Render API setting) | not used by local frontend | a **strong, unique production secret** |
@@ -245,18 +250,18 @@ the frontend origin and the route guard can read it.
 ### Deployment steps
 
 1. In the Render API's environment settings, ensure `NODE_ENV=production`,
-   `JWT_SECRET` is a newly generated secret, and `CLIENT_ORIGIN` includes the
-   frontend origin. Keep `PORT` managed by Render. The API health check is
+   `JWT_SECRET` is a newly generated secret, and set `CLIENT_ORIGIN` to
+   `https://azy-client.onrender.com,http://localhost:3000`. Keep `PORT` managed
+   by Render. The API health check is
    `https://azy-b6qn.onrender.com/api/health`.
 2. **Deploy the frontend** with root directory `client`, build command
    `npm install && npm run build`, start command `npm start`.
    Set `AZY_API_URL=https://azy-b6qn.onrender.com` before the build. Next.js
    uses it in the server rewrite from `/api/*` to the backend; changing it
    requires a new build/deploy.
-3. Set the Render API's `CLIENT_ORIGIN` to the deployed frontend's exact
-   origin. `server/src/app.js` splits it on commas, so you can also allow
-   `http://localhost:3000` for local frontend testing:
-   `https://your-frontend.app,http://localhost:3000`.
+3. If the frontend's Render URL changes, update the API's `CLIENT_ORIGIN` to
+   that exact origin (no trailing slash). `server/src/app.js` splits the
+   comma-separated setting, so local testing can remain allowed too.
 
 ### Two things that are easy to get wrong
 

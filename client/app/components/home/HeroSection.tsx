@@ -13,10 +13,10 @@ import { ArrowRight } from 'lucide-react'
 import { EASE_OUT } from '@/app/components/ui'
 
 const STATS = [
-  { value: '1,200+', label: 'Creatives' },
-  { value: '340+', label: 'Creative spaces' },
-  { value: '80+', label: 'Collectives' },
-  { value: '47', label: 'Counties' },
+  { value: '3', label: 'Artists' },
+  { value: '2', label: 'Collectives' },
+  { value: '2', label: 'Art spaces' },
+  { value: '1', label: 'Enthusiasts' },
 ]
 
 export default function HeroSection() {
