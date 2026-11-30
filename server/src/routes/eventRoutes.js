@@ -17,17 +17,12 @@ router.post(
   '/',
   checkRole('collective', 'space'),
   [
-    body('creatorType').isIn(['collective', 'space']),
-    // Whichever entity type was chosen must carry a valid id.
-    body('collectiveId').if(body('creatorType').equals('collective')).isMongoId()
-      .withMessage('Choose which collective this is for.'),
-    body('spaceId').if(body('creatorType').equals('space')).isMongoId()
-      .withMessage('Choose which space this is for.'),
     body('title').trim().notEmpty().withMessage('Give the event a title.').isLength({ max: 140 }).escape(),
     body('description').optional().trim().isLength({ max: 1200 }).escape(),
     body('date').isISO8601().withMessage('Pick a date.').toDate(),
     body('location').optional().trim().isLength({ max: 200 }).escape(),
     body('imageUrl').optional({ values: 'falsy' }).trim().isURL(),
+    body('ticketUrl').optional({ values: 'falsy' }).trim().isURL().withMessage('Enter a valid URL.'),
     validate,
   ],
   createEvent

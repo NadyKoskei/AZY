@@ -7,7 +7,13 @@
 import { useState, FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import api from "@/lib/axios";
+import { Building2, Heart, Palette, Users } from 'lucide-react'
 import { ROLE_OPTIONS, UserRole, RegisterPayload } from "@/types/auth";
+
+// Maps the icon NAME stored in ROLE_OPTIONS to the actual lucide component.
+// (The old code used Tabler CSS classes — `ti ti-brush` — but that icon font
+// was never loaded in app/layout.tsx, so those icons rendered as nothing.)
+const ROLE_ICONS = { Palette, Users, Building2, Heart } as const
 
 // One entry per field we validate client-side. Keeping this as a record
 // (rather than one big string) lets us show an error under the exact
@@ -172,14 +178,23 @@ export default function RegisterForm() {
               key={option.value}
               onClick={() => setRole(option.value)}
               aria-pressed={isActive}
-              className={`rounded-md border p-2 text-center text-sm transition-colors ${
+              className={`rounded-xl border p-3 text-center transition-all duration-200 ${
                 isActive
-                  ? "border-2 border-(--azy-red) font-medium text-(--azy-red-dark)"
-                  : "border-gray-300 text-(--text-primary) hover:border-(--azy-red) hover:text-(--azy-red-dark)"
+                  ? "border-azy-red bg-azy-red-soft text-azy-red-dark shadow-[var(--shadow-soft)]"
+                  : "border-line text-ink hover:border-line-strong hover:bg-paper-warm"
               }`}
             >
-              <i className={`ti ${option.icon} mb-1 block text-lg`} aria-hidden="true" />
-              {option.label}
+              {/* Look the icon up by name — ROLE_OPTIONS stores the lucide
+                  component's name so the data stays plain serialisable
+                  values rather than React elements. */}
+              {(() => {
+                const Icon = ROLE_ICONS[option.icon]
+                return <Icon size={18} className="mx-auto mb-1.5" strokeWidth={1.75} />
+              })()}
+              <span className="block text-[13px] font-medium">{option.label}</span>
+              <span className="mt-0.5 block text-[10.5px] leading-snug text-ink-faint">
+                {option.blurb}
+              </span>
             </button>
           );
         })}

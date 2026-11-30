@@ -23,6 +23,7 @@ export async function createPost(req, res) {
     authorId: req.user.id,
     content: req.body.content,
     imageUrl: req.body.imageUrl,
+    mediaType: req.body.mediaType || 'image',
   })
 
   // Re-read with the author populated so the new post can be rendered

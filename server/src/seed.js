@@ -20,7 +20,7 @@ const ARTICLES = [
     title: 'Reading a Canvas: Where to Start',
     category: 'Techniques',
     body: 'Begin with the largest shapes and the direction of light before looking at detail. Ask what the artist repeated, and what they left out — omission is a decision too.',
-    imageUrl: '', // IMAGE PLACEHOLDER — paste a hero image URL here
+    imageUrl: '', // optional — set one from the admin's upload library
   },
   {
     title: 'Kenyan Modernism: A Short Introduction',

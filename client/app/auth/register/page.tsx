@@ -3,15 +3,21 @@
 // middleware.ts only guards routes under app/(dashboard).
 
 import { Suspense } from "react";
+import Image from "next/image";
 import RegisterForm from "@/app/components/auth/RegisterForm";
 
 export default function RegisterPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-black px-4">
       <div className="w-full max-w-sm rounded-xl bg-white p-6">
-        {/* Logo mark — swap for the real AZY wordmark/logo asset */}
         <div className="mb-5 flex items-center gap-2">
-          <div className="h-7 w-7 rounded-md bg-red-600" />
+          <Image
+            src="/images/logowhite.png"
+            alt="AZY"
+            width={36}
+            height={37}
+            className="h-9 w-9 rounded-md object-cover"
+          />
           <span className="text-sm font-medium">AZY</span>
         </div>
 

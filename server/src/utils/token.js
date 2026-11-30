@@ -26,10 +26,11 @@ function cookieOptions() {
   return {
     httpOnly: true, // JS can't read it
     secure: isProd, // HTTPS only in production (NFR-02)
-    // In production the frontend (static site) and backend (web service) sit on
-    // two different Render domains, so the cookie is cross-site and MUST be
-    // SameSite=None — which browsers only accept together with Secure.
-    // Locally both are on localhost, so "lax" works and avoids needing HTTPS.
+    // Locally the frontend (:3000) and API (:5000) are both on localhost, which
+    // browsers treat as the same site — so "lax" works over plain HTTP.
+    // If the two are ever hosted on different domains the cookie becomes
+    // cross-site and needs SameSite=None, which browsers only accept together
+    // with Secure (i.e. HTTPS). Hence the NODE_ENV switch.
     sameSite: isProd ? 'none' : 'lax',
     path: '/',
     maxAge: 2 * 60 * 60 * 1000, // 2h — keep in step with JWT_EXPIRES_IN

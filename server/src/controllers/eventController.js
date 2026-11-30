@@ -11,24 +11,20 @@ import { notifyMany } from '../utils/notify.js'
 // POST /api/events — Collective or Space accounts
 // Body: { creatorType, collectiveId|spaceId, title, description, date, location, imageUrl }
 export async function createEvent(req, res) {
-  const { creatorType, collectiveId, spaceId } = req.body
+  // The poster is always the signed-in account: infer the entity type from the
+  // user's role and look up the entity they own.
+  const creatorType = req.user.role === 'collective' ? 'collective' : 'space'
 
-  // The event must be attached to an entity the requester actually owns.
-  // Without this any collective-role user could post events "from" someone
-  // else's collective (SRS 2.2: events are tied to *their specific* entity).
   let entity, followers, entityName
   if (creatorType === 'collective') {
-    entity = await Collective.findById(collectiveId)
-    if (!entity) throw httpError(404, 'Collective not found.')
-    if (String(entity.ownerId) !== req.user.id && req.user.role !== 'admin') {
-      throw httpError(403, 'You can only post events for your own collective.')
-    }
+    entity = await Collective.findOne({ ownerId: req.user.id })
+    if (!entity) throw httpError(400, 'Create a collective first before posting events.')
   } else {
-    entity = await Space.findById(spaceId)
-    if (!entity) throw httpError(404, 'Space not found.')
-    if (String(entity.ownerId) !== req.user.id && req.user.role !== 'admin') {
-      throw httpError(403, 'You can only post events for your own space.')
-    }
+    entity = await Space.findOne({ ownerId: req.user.id })
+    if (!entity) throw httpError(400, 'List a creative space first before posting events.')
+  }
+  if (String(entity.ownerId) !== req.user.id && req.user.role !== 'admin') {
+    throw httpError(403, 'You can only post events for your own entity.')
   }
   followers = entity.followers
   entityName = entity.name
@@ -36,13 +32,14 @@ export async function createEvent(req, res) {
   const event = await Event.create({
     creatorId: req.user.id,
     creatorType,
-    collectiveId: creatorType === 'collective' ? collectiveId : undefined,
-    spaceId: creatorType === 'space' ? spaceId : undefined,
+    collectiveId: creatorType === 'collective' ? entity._id : undefined,
+    spaceId: creatorType === 'space' ? entity._id : undefined,
     title: req.body.title,
     description: req.body.description,
     date: req.body.date,
     location: req.body.location,
     imageUrl: req.body.imageUrl,
+    ticketUrl: req.body.ticketUrl,
   })
 
   // FR-10: alert everyone following this collective/space.

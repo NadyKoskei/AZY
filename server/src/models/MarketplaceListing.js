@@ -28,7 +28,7 @@ const listingSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true, maxlength: 140 },
     description: { type: String, trim: true, maxlength: 1200, default: '' },
 
-    // IMAGE PLACEHOLDER: array of pasted image URLs; the first is the cover.
+    // Cloudinary URLs of the listing photos; the first is the cover image.
     imageUrls: { type: [String], default: [] },
 
     price: { type: Number, required: true, min: 0 },

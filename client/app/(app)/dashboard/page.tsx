@@ -19,7 +19,6 @@ import type { UserRole } from '@/types'
 // Every role gets the same *links*; only this list differs.
 const ROLE_ACTIONS: Record<UserRole, { label: string; href: string }[]> = {
   artist: [
-    { label: 'Add a portfolio piece', href: '/dashboard/portfolio' },
     { label: 'List artwork for sale', href: '/marketplace' },
     { label: 'Share to Canverses', href: '/canverses' },
     { label: 'Request to join a collective', href: '/collectives' },
@@ -76,7 +75,12 @@ export default function DashboardPage() {
 
   if (sessionLoading) return <Spinner label="Loading your dashboard" />
 
-  const actions = ROLE_ACTIONS[user?.role ?? 'enthusiast']
+  const actions = user?.role === 'artist'
+    ? [
+        { label: 'Add a portfolio piece', href: `/profile/${user.id}?tab=portfolio` },
+        ...ROLE_ACTIONS.artist,
+      ]
+    : ROLE_ACTIONS[user?.role ?? 'enthusiast']
 
   return (
     <>

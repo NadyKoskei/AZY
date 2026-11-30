@@ -18,7 +18,8 @@ const collectiveSchema = new mongoose.Schema(
     category: { type: String, trim: true, maxlength: 60, default: 'General' }, // "Muralists", "Photography"...
     location: { type: String, trim: true, maxlength: 120, default: '' },
 
-    // IMAGE PLACEHOLDER: pasted logo URL; falls back to an initial tile.
+    // Cloudinary URL of the logo; the frontend falls back to an initial
+    // tile when it is empty.
     logoUrl: { type: String, trim: true, default: '' },
 
     // FR-10: who gets notified when this collective posts an event.

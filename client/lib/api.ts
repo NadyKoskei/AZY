@@ -6,7 +6,8 @@
 import axiosInstance from './axios'
 import type {
   Canverse, Collective, ConversePost, DiscoverEntry, Event, Listing,
-  Membership, Notification, PortfolioItem, Profile, SessionUser, Space, UserRole,
+  MediaAsset, MediaKind, MediaTarget, Membership, Notification, PortfolioItem, Profile,
+  SessionUser, Space, UserRole,
 } from '@/types'
 
 // Unwraps `response.data` so callers get the payload, not the Axios envelope.
@@ -61,6 +62,66 @@ export const users = {
   summary: () => get<{
     followingCount: number; ownedCollectives: number; ownedSpaces: number; pendingRequests: number
   }>('/api/users/me/summary'),
+}
+
+// --- Media library (Cloudinary) -------------------------------------------
+// The upload section on a user's own profile. Uploading and posting are two
+// separate steps — see server/src/models/Media.js for why.
+export const media = {
+  /**
+   * Uploads one photo or video.
+   *
+   * Sent as FormData, NOT JSON: a file is binary and JSON can only carry text.
+   * The Content-Type header is deliberately set to undefined so the browser
+   * writes it itself — it has to append a `boundary` value that marks where
+   * each part of the multipart body ends, and it can only do that if we don't
+   * overwrite the header with the axios instance's default application/json.
+   *
+   * `onProgress` receives 0-100 so the UI can show a real progress bar; on a
+   * Kenyan mobile connection a 30MB video is not a spinner-sized wait.
+   */
+  upload: async (
+    file: File,
+    opts?: { title?: string; caption?: string; onProgress?: (percent: number) => void }
+  ): Promise<{ media: MediaAsset }> => {
+    const form = new FormData()
+    form.append('file', file)
+    if (opts?.title) form.append('title', opts.title)
+    if (opts?.caption) form.append('caption', opts.caption)
+
+    const res = await axiosInstance.post<{ media: MediaAsset }>('/api/media', form, {
+      headers: { 'Content-Type': undefined },
+      onUploadProgress: (e) => {
+        // e.total is undefined when the server doesn't report a length, so
+        // guard rather than dividing by undefined and rendering NaN%.
+        if (!opts?.onProgress || !e.total) return
+        opts.onProgress(Math.round((e.loaded * 100) / e.total))
+      },
+    })
+    return res.data
+  },
+
+  // Your own library. There is no endpoint for anyone else's — unpublished
+  // uploads are private until posted.
+  mine: () => get<{ media: MediaAsset[] }>('/api/media/mine'),
+
+  update: (id: string, b: { title?: string; caption?: string }) =>
+    patch<{ media: MediaAsset }>(`/api/media/${id}`, b),
+
+  // Fails with 409 if the media is still published somewhere — unpublish first.
+  remove: (id: string) => del<{ message: string }>(`/api/media/${id}`),
+
+  // "Post it." Creates the Canverse / Portfolio / Converse document that
+  // carries this media's URL, and returns where to send the user next.
+  publish: (id: string, b: {
+    target: MediaTarget
+    caption?: string; content?: string
+    title?: string; description?: string; medium?: string; year?: number
+  }) => post<{ media: MediaAsset; link: string }>(`/api/media/${id}/publish`, b),
+
+  // Takes the published post back down and frees the media to be posted again.
+  unpublish: (id: string, target: MediaTarget) =>
+    del<{ media: MediaAsset }>(`/api/media/${id}/publish/${target}`),
 }
 
 // --- Portfolios (FR-05) ---------------------------------------------------
@@ -124,7 +185,8 @@ export const notifications = {
 // --- Converse (FR-15) ----------------------------------------------------
 export const converse = {
   list: (page = 1) => get<{ posts: ConversePost[]; page: number; hasMore: boolean }>('/api/converse', { page }),
-  create: (b: { content: string; imageUrl?: string }) => post<{ post: ConversePost }>('/api/converse', b),
+  create: (b: { content: string; imageUrl?: string; mediaType?: MediaKind }) =>
+    post<{ post: ConversePost }>('/api/converse', b),
   reply: (id: string, content: string) => post<{ post: ConversePost }>(`/api/converse/${id}/reply`, { content }),
   toggleLike: (id: string) => post<{ liked: boolean; likeCount: number }>(`/api/converse/${id}/like`),
   flag: (id: string) => post<{ message: string }>(`/api/converse/${id}/flag`),
@@ -134,7 +196,9 @@ export const converse = {
 // --- Canverses (FR-16) ---------------------------------------------------
 export const canverses = {
   list: (page = 1) => get<{ items: Canverse[]; page: number; hasMore: boolean }>('/api/canverses', { page }),
-  share: (b: { imageUrl: string; caption?: string }) => post<{ item: Canverse }>('/api/canverses', b),
+  // mediaType tells the gallery whether to render an <img> or a <video>.
+  share: (b: { imageUrl: string; mediaType?: MediaKind; caption?: string }) =>
+    post<{ item: Canverse }>('/api/canverses', b),
   toggleLike: (id: string) => post<{ liked: boolean; likeCount: number }>(`/api/canverses/${id}/like`),
   remove: (id: string) => del<{ message: string }>(`/api/canverses/${id}`),
 }

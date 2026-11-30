@@ -21,7 +21,8 @@ router.post(
   [
     body('title').trim().notEmpty().withMessage('Give the work a title.').isLength({ max: 120 }).escape(),
     body('description').optional().trim().isLength({ max: 800 }).escape(),
-    body('mediaUrl').optional({ values: 'falsy' }).trim().isURL().withMessage('Enter a valid image URL.'),
+    body('mediaUrl').optional({ values: 'falsy' }).trim().isURL().withMessage('Enter a valid media URL.'),
+    body('mediaType').optional().isIn(['image', 'video']),
     body('year').optional({ values: 'falsy' }).isInt({ min: 1900, max: 2100 }).toInt(),
     body('medium').optional().trim().isLength({ max: 80 }).escape(),
     validate,

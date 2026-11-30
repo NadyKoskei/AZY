@@ -2,7 +2,7 @@
 ## AZY Platform
 *A Secure Web-Based Platform for Kenyan Creatives*
 
-**Authors:** Koskei Nady Cherotich, Irene Komen
+**Author:** Koskei Nady
 
 ---
 
@@ -29,7 +29,7 @@ The platform supports:
 The system will not support payment processing, event ticketing, or space booking in this version.
 
 ### 1.3 Intended Audience
-Developers (Koskei Nady Cherotich and Irene Komen), the academic supervisor, and any future developers who may extend the system.
+Koske Nadi, the academic supervisor, and future system maintainers.
 
 ### 1.4 Definitions and Acronyms
 
@@ -161,4 +161,4 @@ AZY Platform is a centralised digital platform addressing fragmentation in Kenya
 
 ---
 
-*AZY Platform | SRS | Koskei Nady Cherotich • Irene Komen*
+*AZY Platform | SRS | Koskei Nady*

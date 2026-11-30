@@ -6,9 +6,17 @@ import { httpError } from '../middleware/errorHandler.js'
 
 // POST /api/portfolios — Artist only
 export async function createPortfolioItem(req, res) {
+  // Explicit field list rather than { ...req.body }: spreading would let a
+  // client set userId, publicId or any other schema field directly.
   const item = await Portfolio.create({
-    ...req.body,
     userId: req.user.id, // never trust a userId sent from the client
+    title: req.body.title,
+    description: req.body.description,
+    mediaUrl: req.body.mediaUrl,
+    mediaType: req.body.mediaType || 'image',
+    publicId: req.body.publicId || '',
+    year: req.body.year,
+    medium: req.body.medium,
   })
   res.status(201).json({ item })
 }

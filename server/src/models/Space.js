@@ -38,7 +38,8 @@ const spaceSchema = new mongoose.Schema(
       email: { type: String, trim: true, lowercase: true, default: '' },
     },
 
-    // IMAGE PLACEHOLDER: pasted cover photo URL.
+    // Cloudinary URL of the venue photo, shown on the card and in the
+    // map popup.
     imageUrl: { type: String, trim: true, default: '' },
 
     // FR-10: notified when this space posts an event.

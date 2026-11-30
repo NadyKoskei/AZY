@@ -3,12 +3,12 @@
 //
 // withCredentials: true is required so the browser sends and receives the
 // HttpOnly JWT cookie set by POST /api/auth/login and /api/auth/register.
-// Without this, the cookie is silently dropped on cross-origin requests
-// (frontend on Render Static Site, backend on Render Web Service).
+// Requests use the frontend's origin; next.config.ts rewrites /api requests to
+// the backend so the browser stores the cookie on the frontend's domain.
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL, // set in .env.local, see Roadmap 10.1
+  baseURL: "/",
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",

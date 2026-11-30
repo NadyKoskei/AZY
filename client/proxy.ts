@@ -69,7 +69,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals and static files — running this on every image request
-  // would be pure overhead.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|images/).*)'],
+  // Skip API requests so unauthenticated login/register calls can reach the
+  // rewrite to the backend instead of being redirected to the login page.
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|images/).*)'],
 }
