@@ -2,7 +2,7 @@
 ## AZY Platform
 *A Secure Web-Based Platform for Kenyan Creatives*
 
-**Author:** Koske Nadi
+**Author:** Koske Nady
 
 ---
 
@@ -161,4 +161,4 @@ AZY Platform is a centralised digital platform addressing fragmentation in Kenya
 
 ---
 
-*AZY Platform | SRS | Koske Nadi*
+*AZY Platform | SRS | Koskei Nady*

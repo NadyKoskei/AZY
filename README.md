@@ -6,6 +6,146 @@ A secure web platform connecting artists, collectives, creative spaces, and art 
 
 ---
 
+
+## Getting Started
+
+### Minimum system requirements
+
+- 64-bit Windows, macOS, or Linux
+- 2-core CPU
+- 4 GB RAM (8 GB recommended when running both development servers)
+- 2 GB free disk space for the source, dependencies, and build output
+- Node.js v20.9 or later and npm
+- Internet access to install dependencies and connect to MongoDB Atlas and
+  Cloudinary
+- A modern browser
+
+MongoDB Atlas and Cloudinary accounts are required. The API connects to MongoDB
+when it starts, and Cloudinary credentials are required by the server even if
+you do not plan to upload media.
+
+### Installation
+
+```bash
+# Get the source code
+git clone https://github.com/NadyKoskei/AZY.git
+cd AZY
+
+# Install backend dependencies
+cd server
+npm ci
+
+# Install frontend dependencies
+cd ../client
+npm ci
+```
+
+### Configure environment
+
+Create the backend environment file from the supplied template:
+
+```bash
+cd ../server
+cp .env.example .env
+```
+
+Edit `server/.env` and provide:
+
+- `MONGODB_URI`: your MongoDB connection string, including the database name
+  `azy`. In MongoDB Atlas, allow your development machine's IP address.
+- `JWT_SECRET`: a private random secret. Generate one with
+  `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+- `CLIENT_ORIGIN=http://localhost:3000`
+- `PORT=5000` and `NODE_ENV=development`
+- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
+  `CLOUDINARY_API_SECRET` from your Cloudinary account. Keep these values
+  private.
+
+The template also contains optional seed-account settings. Set your own
+`SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` before creating an admin account.
+Never commit either `.env` file or share its secrets.
+
+After editing `server/.env`, create `client/.env.local` so the frontend sends
+API requests to your local backend:
+
+```bash
+cd ../client
+printf 'AZY_API_URL=http://localhost:5000\n' > .env.local
+```
+
+The browser calls the frontend's `/api` path, and Next.js rewrites requests to
+the API origin in `AZY_API_URL`. Set this variable explicitly for local use;
+do not use a `NEXT_PUBLIC_` prefix.
+
+### Run Locally
+
+Open two terminals from the repository root. Start the backend in the first:
+
+```bash
+cd server
+npm run dev
+```
+
+Start the frontend in the second:
+
+```bash
+cd client
+npm run dev
+```
+
+Open `http://localhost:3000` in a browser. The backend health endpoint is
+`http://localhost:5000/api/health`; it should return JSON with `"status":"ok"`.
+Create an account through the registration page to use the application.
+
+The frontend normally uses port 3000. If it starts on another port, update
+`CLIENT_ORIGIN` in `server/.env` to match that origin and restart the backend.
+
+### Optional database seed
+
+To create an administrator and starter Discover articles, set
+`SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` to your own values in
+`server/.env`, then run this from the repository root:
+
+```bash
+cd server
+npm run seed
+```
+
+The seed command is safe to re-run; it skips existing records. Do not use
+default or test credentials on a public database.
+
+## Project Structure
+
+```
+AZY/
+├── client/                      # Next.js frontend
+│   ├── app/
+│   │   ├── (app)/               # signed-in pages (route group — not in the URL)
+│   │   ├── auth/                # login + register
+│   │   ├── components/
+│   │   │   ├── home/            # public landing page sections
+│   │   │   ├── map/             # Leaflet map (loaded browser-only)
+│   │   │   ├── media/           # upload library + file picker
+│   │   │   ├── shell/           # signed-in nav + sidebar
+│   │   │   └── ui/              # the shared UI kit
+│   │   └── globals.css          # theme tokens, grain, motion, Leaflet overrides
+│   ├── lib/                     # axios instance, typed API client, session hook
+│   ├── types/
+│   └── proxy.ts                 # route guard middleware
+└── server/                      # Express.js backend
+    └── src/
+        ├── config/              # db.js, cloudinary.js
+        ├── controllers/
+        ├── middleware/
+        ├── models/
+        ├── routes/
+        └── utils/
+```
+
+
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |
@@ -36,160 +176,7 @@ A secure web platform connecting artists, collectives, creative spaces, and art 
 
 ---
 
-## Getting Started
-
-### Prerequisites
-- Node.js v20+
-- A MongoDB Atlas account (free tier is enough)
-- A Cloudinary account (free tier is enough) — for photo and video uploads
-
-### Installation
-
-```bash
-# Clone the repo
-git clone https://github.com/your-username/azy-platform.git
-cd azy-platform
-
-# Install backend dependencies
-cd server && npm install
-
-# Install frontend dependencies
-cd ../client && npm install
-```
-
-### Environment Variables
-
-Create a `.env` file in `/server`:
-
-```env
-# The /azy on the end is the DATABASE NAME. Leave it out and the driver
-# silently writes everything to a database called `test`.
-MONGODB_URI=mongodb+srv://USER:PASS@CLUSTER.mongodb.net/azy?retryWrites=true&w=majority
-JWT_SECRET=your_jwt_secret
-CLIENT_ORIGIN=http://localhost:3000
-PORT=5000
-NODE_ENV=development
-
-# Cloudinary dashboard -> Settings -> API Keys
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-CLOUDINARY_FOLDER=azy
-```
-
-`server/.env.example` is the full annotated template — copy it to `server/.env`
-and fill in the values.
-
-Create a `.env.local` file in `/client`:
-
-```env
-AZY_API_URL=https://azy-b6qn.onrender.com
-```
-
-The browser calls the frontend's `/api` path, and Next.js rewrites those
-requests to this backend. For local backend development, change the value to
-`http://localhost:5000`. Set `AZY_API_URL` in the frontend host's environment
-before building. The deployed frontend is `https://azy-client.onrender.com`;
-set the Render API's `CLIENT_ORIGIN` to
-`https://azy-client.onrender.com,http://localhost:3000` to allow production
-and local browser access. This is server-side configuration; do not use a
-`NEXT_PUBLIC_` prefix.
-
-### Run Locally
-
-```bash
-# Start backend (from /server)
-npm run dev
-
-# Start frontend (from /client)
-npm run dev
-```
-
-Frontend runs on `http://localhost:3000`. The local environment file connects
-it through Next.js to the deployed API at `https://azy-b6qn.onrender.com`; use
-`http://localhost:5000` instead when running the backend locally.
-
-> The frontend **must** run on port 3000, because that is the origin listed in
-> the backend's `CLIENT_ORIGIN` when testing from localhost. If port 3000 is
-> busy Next.js silently falls back to 3001 and API calls are blocked by CORS.
-> Free the port, or add the new origin to `CLIENT_ORIGIN` in the Render
-> dashboard.
-
-> **When you deploy the frontend:** it must go on a host that runs a Node server,
-> not a static-file host. `client/proxy.ts` is Next.js middleware, and
-> `/collectives/[id]`, `/marketplace/[id]`, `/portfolio/[userId]` and
-> `/profile/[userId]` are server-rendered on demand. A static host has no
-> server to run either, so the auth redirects and those four pages would break
-> silently. See `execution.md` → Part D.
-
-### Seed data
-
-Two scripts, both safe to re-run — they skip anything that already exists.
-
-```bash
-# From /server — creates the first admin + a few Discover articles
-npm run seed
-
-# From /server — creates demo accounts and fills every section with content
-npm run demo
-```
-
-`npm run demo` is the quickest way to see the platform working. It creates one
-account per role, all sharing the password `azy123`:
-
-| Email | Role | What it can do |
-|---|---|---|
-| `azytest@gmail.com` | Admin | **All access** — post to every section, plus `/admin` moderation |
-| `artist@azy.test` | Artist | Portfolio, Marketplace listings, Canverses, join collectives |
-| `collective@azy.test` | Collective | Owns a collective; posts its events; approves members |
-| `space@azy.test` | Space | Owns space listings; posts their events |
-| `enthusiast@azy.test` | Enthusiast | Browses everything; posts to Converse only |
-
-Logging in as each one is the clearest way to see the SRS 2.2 rule in action:
-every role sees **the same pages**, and only the available *actions* change.
-
-> **Local only.** Never run `npm run demo` against a public deployment —
-> delete these accounts or change their passwords first.
-> `azy123` is deliberately weak for local convenience. Note the registration
-> endpoint still enforces an 8-character minimum (NFR-01) — the demo script
-> writes to the database directly, which is the only reason a shorter password
-> is possible.
-
----
-
-## Project Structure
-
-```
-AZY/
-├── client/                      # Next.js frontend
-│   ├── app/
-│   │   ├── (app)/               # signed-in pages (route group — not in the URL)
-│   │   ├── auth/                # login + register
-│   │   ├── components/
-│   │   │   ├── home/            # public landing page sections
-│   │   │   ├── map/             # Leaflet map (loaded browser-only)
-│   │   │   ├── media/           # upload library + file picker
-│   │   │   ├── shell/           # signed-in nav + sidebar
-│   │   │   └── ui/              # the shared UI kit
-│   │   └── globals.css          # theme tokens, grain, motion, Leaflet overrides
-│   ├── lib/                     # axios instance, typed API client, session hook
-│   ├── types/
-│   └── proxy.ts                 # route guard middleware
-└── server/                      # Express.js backend
-    └── src/
-        ├── config/              # db.js, cloudinary.js
-        ├── controllers/
-        ├── middleware/
-        ├── models/
-        ├── routes/
-        └── utils/
-```
-
-See **`execution.md`** for what is left to do and how to run it.
-
----
-
 ## Authors
 
-**Koske Nadi**
+**Koskei Nady**
 Nairobi, 2026
