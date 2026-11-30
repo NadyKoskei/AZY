@@ -2,7 +2,7 @@
 ## AZY Platform
 *A Secure Web-Based Platform for Kenyan Creatives*
 
-**Author:** Koske Nady
+**Author:** Koskei Nady
 
 ---
 
